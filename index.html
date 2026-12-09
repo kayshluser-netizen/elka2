@@ -278,12 +278,11 @@ let firebaseConfig = null;
 let db = null;
 let firebaseConnected = false;
 
-// Загружаем сохранённый конфиг
+// Загружаем сохранённый конфиг (подключаемся позже, после определения режима)
 try {
   const saved = localStorage.getItem('ny-firebase-config');
   if (saved) {
     firebaseConfig = JSON.parse(saved);
-    initFirebase();
   }
 } catch(e) {}
 
@@ -312,7 +311,7 @@ function initFirebase() {
     document.getElementById('status').textContent = '✅ Firebase подключён';
     document.getElementById('status').className = 'status connected';
     document.getElementById('firebaseSetup').style.display = 'none';
-    
+
     // Слушаем изменения в базе
     setupFirebaseListeners();
   } catch(e) {
@@ -380,10 +379,15 @@ if (hash === '#guest') {
   initOperatorMode();
 }
 
+// Подключаем Firebase после того, как определён режим и объявлены переменные
+if (firebaseConfig) {
+  initFirebase();
+}
+
 // ===== FIREBASE LISTENERS =====
 function setupFirebaseListeners() {
   if (!db) return;
-  
+
   // Слушаем слова на ёлке
   db.ref('words').on('value', (snapshot) => {
     const data = snapshot.val() || {};
@@ -396,7 +400,7 @@ function setupFirebaseListeners() {
       document.getElementById('startBtn').disabled = words.length === 0;
     }
   });
-  
+
   // Слушаем pending words (на модерации)
   db.ref('pending').on('value', (snapshot) => {
     const data = snapshot.val() || {};
@@ -405,7 +409,7 @@ function setupFirebaseListeners() {
       renderPendingList();
     }
   });
-  
+
   // Слушаем команды (гирлянда, старт, сброс)
   db.ref('commands').on('value', (snapshot) => {
     const data = snapshot.val() || {};
@@ -421,7 +425,7 @@ function setupFirebaseListeners() {
       }
     }
   });
-  
+
   // Слушаем ассеты (фон, ёлка)
   db.ref('assets').on('value', (snapshot) => {
     const data = snapshot.val() || {};
@@ -437,7 +441,7 @@ function setupFirebaseListeners() {
       if (data.tree) updateUploadButtonState('treeUploadBtn', true);
     }
   });
-  
+
   // Слушаем ответы для мобильных
   if (currentMode === 'mobile') {
     db.ref('mobileResponses').on('child_added', (snapshot) => {
@@ -457,7 +461,7 @@ function initOperatorMode() {
   document.getElementById('wordInput').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addWord();
   });
-  
+
   // Загружаем ассеты из Firebase
   if (db) {
     db.ref('assets').once('value').then((snapshot) => {
@@ -526,14 +530,12 @@ function handleGuestWord(word, author, mobileId) {
     timestamp: Date.now(),
     mobileId: mobileId
   };
-  
+
   fbPush('pending', pendingItem);
-  
+
   if (autoModEnabled && !isBad) {
     // Автомодерация — сразу одобряем
     setTimeout(() => {
-      const key = Object.keys(pendingWords).find(k => pendingWords[k].mobileId === mobileId);
-      // Находим по mobileId
       db.ref('pending').once('value').then(snap => {
         const data = snap.val() || {};
         Object.entries(data).forEach(([k, v]) => {
@@ -555,7 +557,7 @@ function approveWordByKey(key) {
   db.ref('pending/' + key).once('value').then(snap => {
     const item = snap.val();
     if (!item) return;
-    
+
     // Добавляем слово
     const index = words.length;
     const color = ballColors[index % ballColors.length];
@@ -565,10 +567,10 @@ function approveWordByKey(key) {
       color: color,
       timestamp: Date.now()
     });
-    
+
     // Удаляем из pending
     db.ref('pending/' + key).remove();
-    
+
     // Уведомляем гостя
     if (item.mobileId) {
       fbPush('mobileResponses', { type: 'approved', mobileId: item.mobileId, timestamp: Date.now() });
@@ -589,16 +591,16 @@ function rejectWordByKey(key) {
 function renderPendingList() {
   const list = document.getElementById('pendingList');
   const badge = document.getElementById('pendingBadge');
-  
+
   if (pendingWords.length === 0) {
     list.innerHTML = '<div class="pending-empty">Ожидание фраз от гостей...</div>';
     badge.classList.add('hidden');
     return;
   }
-  
+
   badge.textContent = pendingWords.length;
   badge.classList.remove('hidden');
-  
+
   list.innerHTML = '';
   pendingWords.forEach(item => {
     const div = document.createElement('div');
@@ -650,11 +652,11 @@ function addWord() {
     alert('Максимум ' + ballPositions.length + ' слов!');
     return;
   }
-  
+
   const index = words.length;
   const color = ballColors[index % ballColors.length];
   fbPush('words', { word: word, index: index, color: color, timestamp: Date.now() });
-  
+
   input.value = '';
   input.focus();
 }
@@ -735,20 +737,20 @@ function submitGuestWord() {
   const wordInput = document.getElementById('guestWord');
   const nameInput = document.getElementById('guestName');
   const submitBtn = document.getElementById('submitBtn');
-  
+
   const word = wordInput.value.trim();
   const author = nameInput.value.trim();
-  
+
   if (!word) { showMobileMessage('⚠️ Введи слово!', 'error'); return; }
   if (word.length > 20) { showMobileMessage('⚠️ Максимум 20 символов!', 'error'); return; }
   if (!db) { showMobileMessage('❌ Firebase не подключён!', 'error'); return; }
-  
+
   submitBtn.disabled = true;
   submitBtn.textContent = '⏳ Отправка...';
-  
+
   const mobileId = 'mob_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
   handleGuestWord(word, author, mobileId);
-  
+
   wordInput.value = '';
   nameInput.value = '';
   submitBtn.disabled = false;
