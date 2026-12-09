@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎄 Новогодняя Ёлка Желаний</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   
@@ -162,7 +165,6 @@
   }
   .word-chip .remove:hover { background: rgba(0,0,0,0.6); }
 
-  /* Очередь модерации */
   .moderation-queue {
     min-height: 100px; padding: 15px;
     background: rgba(255,165,0,0.1);
@@ -247,6 +249,7 @@
   }
   .status.connected { color: #38ef7d; border: 1px solid #38ef7d; }
   .status.waiting { color: #feca57; border: 1px solid #feca57; }
+  .status.error { color: #ff4a4a; border: 1px solid #ff4a4a; }
 
   .counter {
     display: inline-block; padding: 5px 15px;
@@ -259,7 +262,6 @@
 
   .file-input { display: none; }
 
-  /* Стоп-слова */
   .stopwords-section {
     margin-top: 20px;
     padding: 15px;
@@ -430,7 +432,6 @@
     z-index: 5; text-shadow: 0 0 10px rgba(255,215,0,0.5);
   }
 
-  /* QR панель на экране гостей */
   .qr-panel {
     position: absolute;
     top: 20px;
@@ -565,6 +566,78 @@
     margin-bottom: 10px;
     animation: pulse 2s infinite;
   }
+
+  /* Firebase конфиг панель */
+  .firebase-config-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 2px solid #ffd700;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 600px;
+    width: 90%;
+    z-index: 1000;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+  .firebase-config-panel h2 {
+    color: #ffd700;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  .firebase-config-panel p {
+    color: #ccc;
+    margin-bottom: 15px;
+    line-height: 1.5;
+  }
+  .firebase-config-panel ol {
+    color: #ccc;
+    margin-bottom: 20px;
+    padding-left: 20px;
+    line-height: 1.6;
+  }
+  .firebase-config-panel ol li {
+    margin-bottom: 8px;
+  }
+  .firebase-config-panel ol li a {
+    color: #4facfe;
+    text-decoration: none;
+  }
+  .firebase-config-panel ol li a:hover {
+    text-decoration: underline;
+  }
+  .firebase-config-panel textarea {
+    width: 100%;
+    height: 200px;
+    padding: 15px;
+    background: rgba(0,0,0,0.5);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: #fff;
+    font-family: monospace;
+    font-size: 0.9em;
+    resize: vertical;
+    margin-bottom: 15px;
+  }
+  .firebase-config-panel textarea:focus {
+    outline: none;
+    border-color: #ffd700;
+  }
+  .firebase-config-panel .config-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  .firebase-config-panel .config-buttons .btn {
+    flex: 1;
+  }
+  .firebase-config-panel .hint {
+    color: #888;
+    font-size: 0.85em;
+    margin-top: 10px;
+    font-style: italic;
+  }
 </style>
 </head>
 <body>
@@ -574,8 +647,36 @@
 <div class="stars2"></div>
 <div class="stars3"></div>
 
+<!-- Панель настройки Firebase (показывается если нет конфига) -->
+<div class="firebase-config-panel hidden" id="firebaseConfigPanel">
+  <h2>⚙️ Настройка Firebase</h2>
+  <p>Для работы между устройствами нужен Firebase. Это бесплатно и займёт 5 минут:</p>
+  <ol>
+    <li>Откройте <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a></li>
+    <li>Создайте проект (назовите "elka-game")</li>
+    <li>В меню слева выберите <b>Realtime Database</b> → "Создать базу данных" → режим "Тестовый"</li>
+    <li>Нажмите ⚙️ рядом с "Обзор проекта" → "Настройки проекта"</li>
+    <li>Прокрутите вниз → нажмите иконку веб-приложения <b>&lt;/&gt;</b></li>
+    <li>Скопируйте объект <code>firebaseConfig</code> и вставьте ниже</li>
+  </ol>
+  <textarea id="firebaseConfigInput" placeholder='Вставьте сюда firebaseConfig, например:
+{
+  apiKey: "AIza...",
+  authDomain: "...",
+  databaseURL: "https://...firebaseio.com",
+  projectId: "...",
+  storageBucket: "...",
+  messagingSenderId: "...",
+  appId: "..."
+}'></textarea>
+  <div class="config-buttons">
+    <button class="btn add-btn" onclick="saveFirebaseConfig()">💾 Сохранить и продолжить</button>
+  </div>
+  <p class="hint">Конфиг сохраняется в localStorage вашего браузера</p>
+</div>
+
 <!-- Экран оператора -->
-<div class="operator-screen" id="operatorScreen">
+<div class="operator-screen hidden" id="operatorScreen">
   <div class="op-header">
     <h2>🎛️ Пульт Оператора <span class="counter" id="wordCounter">0 слов</span><span class="pending-badge hidden" id="pendingBadge">0 на модерации</span></h2>
   </div>
@@ -639,7 +740,7 @@
       </button>
       <button class="btn reset-btn" onclick="resetAll()">🔄 Сбросить всё</button>
 
-      <div class="status" id="status">Ожидание подключения экрана гостей...</div>
+      <div class="status" id="status">Подключение к Firebase...</div>
     </div>
   </div>
 </div>
@@ -656,7 +757,6 @@
     </div>
     <div class="waiting-msg" id="waitingMsg">✨ Ожидание слов... ✨</div>
     
-    <!-- QR панель -->
     <div class="qr-panel">
       <h4>📱 Отправь слово на ёлку!</h4>
       <div id="qrcode"></div>
@@ -684,6 +784,98 @@
 </div>
 
 <script>
+// ===== FIREBASE КОНФИГ =====
+// ВСТАВЬТЕ СЮДА ВАШ КОНФИГ ИЗ FIREBASE CONSOLE
+const firebaseConfig = {
+  apiKey: "ВСТАВЬТЕ_СЮДА",
+  authDomain: "ВСТАВЬТЕ_СЮДА",
+  databaseURL: "ВСТАВЬТЕ_СЮДА",
+  projectId: "ВСТАВЬТЕ_СЮДА",
+  storageBucket: "ВСТАВЬТЕ_СЮДА",
+  messagingSenderId: "ВСТАВЬТЕ_СЮДА",
+  appId: "ВСТАВЬТЕ_СЮДА"
+};
+
+// Проверяем есть ли сохранённый конфиг
+const savedConfig = localStorage.getItem('ny-firebase-config');
+if (savedConfig) {
+  try {
+    Object.assign(firebaseConfig, JSON.parse(savedConfig));
+  } catch(e) {}
+}
+
+// Если конфиг не настроен — показываем панель
+const isConfigured = firebaseConfig.apiKey !== "ВСТАВЬТЕ_СЮДА" && firebaseConfig.databaseURL !== "ВСТАВЬТЕ_СЮДА";
+
+if (!isConfigured) {
+  document.getElementById('firebaseConfigPanel').classList.remove('hidden');
+} else {
+  // Инициализируем Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  
+  // Определяем режим
+  const hash = window.location.hash;
+  if (hash === '#guest') {
+    currentMode = 'guest';
+    document.getElementById('operatorScreen').classList.add('hidden');
+    document.getElementById('sendScreen').classList.add('hidden');
+    document.getElementById('guestScreen').classList.remove('hidden');
+    initGuestMode();
+  } else if (hash === '#guest-send') {
+    currentMode = 'send';
+    document.getElementById('operatorScreen').classList.add('hidden');
+    document.getElementById('guestScreen').classList.add('hidden');
+    document.getElementById('sendScreen').classList.remove('hidden');
+    initSendMode();
+  } else {
+    currentMode = 'operator';
+    document.getElementById('guestScreen').classList.add('hidden');
+    document.getElementById('sendScreen').classList.add('hidden');
+    document.getElementById('operatorScreen').classList.remove('hidden');
+    initOperatorMode();
+  }
+}
+
+function saveFirebaseConfig() {
+  const input = document.getElementById('firebaseConfigInput').value.trim();
+  try {
+    const config = JSON.parse(input);
+    if (!config.databaseURL) {
+      alert('Ошибка: не найдено поле databaseURL. Убедитесь, что скопировали весь объект firebaseConfig.');
+      return;
+    }
+    localStorage.setItem('ny-firebase-config', JSON.stringify(config));
+    Object.assign(firebaseConfig, config);
+    firebase.initializeApp(firebaseConfig);
+    document.getElementById('firebaseConfigPanel').classList.add('hidden');
+    
+    // Определяем режим и инициализируем
+    const hash = window.location.hash;
+    if (hash === '#guest') {
+      currentMode = 'guest';
+      document.getElementById('operatorScreen').classList.add('hidden');
+      document.getElementById('sendScreen').classList.add('hidden');
+      document.getElementById('guestScreen').classList.remove('hidden');
+      initGuestMode();
+    } else if (hash === '#guest-send') {
+      currentMode = 'send';
+      document.getElementById('operatorScreen').classList.add('hidden');
+      document.getElementById('guestScreen').classList.add('hidden');
+      document.getElementById('sendScreen').classList.remove('hidden');
+      initSendMode();
+    } else {
+      currentMode = 'operator';
+      document.getElementById('guestScreen').classList.add('hidden');
+      document.getElementById('sendScreen').classList.add('hidden');
+      document.getElementById('operatorScreen').classList.remove('hidden');
+      initOperatorMode();
+    }
+  } catch(e) {
+    alert('Ошибка парсинга JSON: ' + e.message + '\n\nУбедитесь, что скопировали весь объект firebaseConfig включая фигурные скобки.');
+  }
+}
+
 // Дефолтная ёлка
 const DEFAULT_TREE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 700">
@@ -756,7 +948,6 @@ const DEFAULT_TREE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
 </svg>
 `)}`;
 
-// Стоп-слова по умолчанию (русский мат и оскорбления)
 const DEFAULT_STOPWORDS = [
   'блядь','блять','бля','сука','хуй','хуё','хуя','пизд','ебать','ебал','ебу',
   'говно','мудак','мудила','залупа','жопа','жопу','пидор','педик','член','хер',
@@ -764,7 +955,6 @@ const DEFAULT_STOPWORDS = [
   'ублюдок','урод','дебил','идиот','тупой','дурак'
 ];
 
-let channel = null;
 let isStarted = false;
 let currentMode = null;
 
@@ -802,38 +992,16 @@ function createSnowflakes() {
 }
 createSnowflakes();
 
-// Определяем режим
-const hash = window.location.hash;
-if (hash === '#guest') {
-  currentMode = 'guest';
-  document.getElementById('operatorScreen').classList.add('hidden');
-  document.getElementById('sendScreen').classList.add('hidden');
-  document.getElementById('guestScreen').classList.remove('hidden');
-  initGuestMode();
-} else if (hash === '#guest-send') {
-  currentMode = 'send';
-  document.getElementById('operatorScreen').classList.add('hidden');
-  document.getElementById('guestScreen').classList.add('hidden');
-  document.getElementById('sendScreen').classList.remove('hidden');
-  initSendMode();
-} else {
-  currentMode = 'operator';
-  document.getElementById('guestScreen').classList.add('hidden');
-  document.getElementById('sendScreen').classList.add('hidden');
-  document.getElementById('operatorScreen').classList.remove('hidden');
-  initOperatorMode();
-}
+// ===== FIREBASE ССЫЛКИ =====
+const wordsRef = db.ref('words');
+const pendingRef = db.ref('pending');
+const assetsRef = db.ref('assets');
+const finalMessageRef = db.ref('finalMessage');
+const startedRef = db.ref('started');
 
 // ===== ИНИЦИАЛИЗАЦИЯ ОПЕРАТОРА =====
 function initOperatorMode() {
-  try {
-    channel = new BroadcastChannel('ny-tree-game');
-    channel.onmessage = handleMessage;
-  } catch(e) { console.warn('BroadcastChannel не поддерживается'); }
-  
   updateStatus('waiting');
-  if (channel) channel.postMessage({type: 'operator-ready'});
-  checkGuestConnection();
   
   document.getElementById('wordInput').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addWord();
@@ -845,25 +1013,65 @@ function initOperatorMode() {
   updateUploadButtonState('bgUploadBtn', localStorage.getItem('ny-bg-asset'));
   updateUploadButtonState('treeUploadBtn', localStorage.getItem('ny-tree-asset'));
   
-  loadOperatorWords();
-  loadModerationQueue();
   loadStopwords();
+  
+  // Слушаем изменения в Firebase
+  wordsRef.on('value', (snapshot) => {
+    const words = snapshot.val() || [];
+    renderWordsList(words);
+    document.getElementById('wordCounter').textContent = words.length + ' слов';
+    document.getElementById('startBtn').disabled = words.length === 0;
+  });
+  
+  pendingRef.on('value', (snapshot) => {
+    const pending = snapshot.val() || [];
+    renderModerationQueue(pending);
+  });
+  
+  assetsRef.on('value', (snapshot) => {
+    const assets = snapshot.val() || {};
+    if (assets.bg) {
+      localStorage.setItem('ny-bg-asset', assets.bg);
+      updateUploadButtonState('bgUploadBtn', true);
+    }
+    if (assets.tree) {
+      localStorage.setItem('ny-tree-asset', assets.tree);
+      updateUploadButtonState('treeUploadBtn', true);
+    }
+  });
+  
+  updateStatus('connected');
 }
 
 // ===== ИНИЦИАЛИЗАЦИЯ ГОСТЯ (ЁЛКА) =====
 function initGuestMode() {
-  try {
-    channel = new BroadcastChannel('ny-tree-game');
-    channel.onmessage = handleMessage;
-  } catch(e) { console.warn('BroadcastChannel не поддерживается'); }
-  
-  createGarland();
-  if (channel) channel.postMessage({type: 'guest-ready'});
-  localStorage.setItem('ny-guest-active', 'true');
-  
   loadGuestAssets();
-  loadExistingWords();
   generateGuestQR();
+  
+  // Слушаем слова
+  wordsRef.on('value', (snapshot) => {
+    const words = snapshot.val() || [];
+    renderBalls(words);
+    if (words.length > 0) {
+      document.getElementById('waitingMsg').classList.add('hidden');
+    }
+  });
+  
+  // Слушаем сброс
+  startedRef.on('value', (snapshot) => {
+    if (snapshot.val() === 'reset') {
+      resetGuestScreen();
+    }
+  });
+  
+  // Слушаем старт шоу
+  startedRef.on('value', (snapshot) => {
+    const val = snapshot.val();
+    if (val && val.startsWith('start:')) {
+      const message = val.substring(6);
+      startAnimation(message);
+    }
+  });
 }
 
 function generateGuestQR() {
@@ -917,44 +1125,41 @@ function sendWord() {
     return;
   }
   
-  // АВТО-ЦЕНЗУРА: проверка стоп-слов
+  // АВТО-ЦЕНЗУРА
   if (isBlocked(word)) {
     showSendFeedback('🚫 Это слово запрещено правилами!', 'error');
     input.value = '';
     return;
   }
   
-  // Проверка количества слов на ёлке
-  const currentWords = JSON.parse(localStorage.getItem('ny-words') || '[]');
-  if (currentWords.length >= ballPositions.length) {
-    showSendFeedback('😔 Ёлка уже заполнена! Максимум ' + ballPositions.length + ' слов.', 'error');
-    return;
-  }
-  
-  btn.disabled = true;
-  btn.textContent = '⏳ Отправка...';
-  
-  // Добавляем в очередь модерации
-  const pending = JSON.parse(localStorage.getItem('ny-pending') || '[]');
-  const color = ballColors[pending.length % ballColors.length];
-  pending.push({
-    word: word,
-    color: color,
-    fromGuest: true,
-    timestamp: Date.now()
+  // Проверка количества слов
+  wordsRef.once('value', (snapshot) => {
+    const currentWords = snapshot.val() || [];
+    if (currentWords.length >= ballPositions.length) {
+      showSendFeedback('😔 Ёлка уже заполнена! Максимум ' + ballPositions.length + ' слов.', 'error');
+      return;
+    }
+    
+    btn.disabled = true;
+    btn.textContent = '⏳ Отправка...';
+    
+    // Добавляем в очередь модерации в Firebase
+    const color = ballColors[Math.floor(Math.random() * ballColors.length)];
+    pendingRef.push({
+      word: word,
+      color: color,
+      fromGuest: true,
+      timestamp: Date.now()
+    });
+    
+    input.value = '';
+    showSendFeedback('✅ Слово отправлено на проверку! Оно появится на ёлке после одобрения.', 'success');
+    
+    btn.disabled = false;
+    btn.textContent = '🎁 Отправить на ёлку';
+    
+    setTimeout(() => input.focus(), 100);
   });
-  localStorage.setItem('ny-pending', JSON.stringify(pending));
-  
-  // Уведомляем оператора
-  sendMessage({type: 'new-pending', word: word, color: color, fromGuest: true});
-  
-  input.value = '';
-  showSendFeedback('✅ Слово отправлено на проверку! Оно появится на ёлке после одобрения.', 'success');
-  
-  btn.disabled = false;
-  btn.textContent = '🎁 Отправить на ёлку';
-  
-  setTimeout(() => input.focus(), 100);
 }
 
 function showSendFeedback(text, type) {
@@ -982,68 +1187,59 @@ function isBlocked(word) {
 }
 
 // ===== МОДЕРАЦИЯ =====
-function approveWord(index) {
-  const pending = JSON.parse(localStorage.getItem('ny-pending') || '[]');
-  const word = pending[index];
-  if (!word) return;
-  
-  // Удаляем из очереди
-  pending.splice(index, 1);
-  localStorage.setItem('ny-pending', JSON.stringify(pending));
-  
-  // Добавляем в одобренные
-  const currentWords = JSON.parse(localStorage.getItem('ny-words') || '[]');
-  if (currentWords.length >= ballPositions.length) {
-    alert('Ёлка уже заполнена!');
-    loadModerationQueue();
-    return;
-  }
-  
-  const newIndex = currentWords.length;
-  currentWords.push({
-    word: word.word,
-    color: word.color,
-    fromGuest: word.fromGuest
+function approveWord(key) {
+  pendingRef.child(key).once('value', (snapshot) => {
+    const word = snapshot.val();
+    if (!word) return;
+    
+    wordsRef.once('value', (wordsSnapshot) => {
+      const currentWords = wordsSnapshot.val() || [];
+      if (currentWords.length >= ballPositions.length) {
+        alert('Ёлка уже заполнена!');
+        return;
+      }
+      
+      // Добавляем в одобренные
+      wordsRef.push({
+        word: word.word,
+        color: word.color,
+        fromGuest: word.fromGuest
+      });
+      
+      // Удаляем из очереди
+      pendingRef.child(key).remove();
+    });
   });
-  localStorage.setItem('ny-words', JSON.stringify(currentWords));
-  
-  // Уведомляем ёлку
-  sendMessage({type: 'word-added', word: word.word, index: newIndex, color: word.color, fromGuest: word.fromGuest});
-  
-  loadModerationQueue();
-  loadOperatorWords();
 }
 
-function rejectWord(index) {
-  const pending = JSON.parse(localStorage.getItem('ny-pending') || '[]');
-  pending.splice(index, 1);
-  localStorage.setItem('ny-pending', JSON.stringify(pending));
-  loadModerationQueue();
+function rejectWord(key) {
+  pendingRef.child(key).remove();
 }
 
-function loadModerationQueue() {
+function renderModerationQueue(pending) {
   const queue = document.getElementById('moderationQueue');
-  const pending = JSON.parse(localStorage.getItem('ny-pending') || '[]');
   const badge = document.getElementById('pendingBadge');
   
-  if (pending.length === 0) {
+  const pendingArray = Object.entries(pending);
+  
+  if (pendingArray.length === 0) {
     queue.innerHTML = '<div style="color:#888; margin:auto; text-align:center; padding:20px;">Очередь пуста ✓</div>';
     badge.classList.add('hidden');
     return;
   }
   
-  badge.textContent = pending.length + ' на модерации';
+  badge.textContent = pendingArray.length + ' на модерации';
   badge.classList.remove('hidden');
   
   queue.innerHTML = '';
-  pending.forEach((item, i) => {
+  pendingArray.forEach(([key, item]) => {
     const div = document.createElement('div');
     div.className = 'moderation-item';
     div.innerHTML = `
       <span class="word-text">${escapeHtml(item.word)}</span>
       <span class="from-badge">${item.fromGuest ? '👤 Гость' : '🎛️ Оператор'}</span>
-      <button class="mod-btn approve" onclick="approveWord(${i})">✓</button>
-      <button class="mod-btn reject" onclick="rejectWord(${i})">✕</button>
+      <button class="mod-btn approve" onclick="approveWord('${key}')">✓</button>
+      <button class="mod-btn reject" onclick="rejectWord('${key}')">✕</button>
     `;
     queue.appendChild(div);
   });
@@ -1061,7 +1257,6 @@ function loadStopwords() {
   const list = document.getElementById('stopwordsList');
   list.innerHTML = '';
   
-  // Показываем только кастомные (дефолтные скрыты)
   custom.forEach((sw, i) => {
     const chip = document.createElement('div');
     chip.className = 'stopword-chip';
@@ -1098,100 +1293,6 @@ function removeStopword(index) {
   loadStopwords();
 }
 
-// ===== СООБЩЕНИЯ =====
-function sendMessage(data) {
-  if (channel) {
-    try { channel.postMessage(data); } catch(e) {}
-  }
-  try {
-    localStorage.setItem('ny-game-msg', JSON.stringify({...data, ts: Date.now()}));
-  } catch(e) {}
-}
-
-function handleMessage(e) {
-  const data = e.data;
-  if (currentMode === 'operator') {
-    if (data.type === 'guest-ready') updateStatus('connected');
-    if (data.type === 'new-pending') {
-      loadModerationQueue();
-      // Звуковой сигнал
-      playNotificationSound();
-    }
-  } else if (currentMode === 'guest') {
-    if (data.type === 'operator-ready') channel.postMessage({type: 'guest-ready'});
-    if (data.type === 'word-added') {
-      addBallToTree(data.word, data.index, data.color);
-      document.getElementById('waitingMsg').classList.add('hidden');
-    }
-    if (data.type === 'word-removed') removeBallFromTree(data.index);
-    if (data.type === 'reset') resetGuestScreen();
-    if (data.type === 'start') startAnimation(data.finalMessage);
-    if (data.type === 'update-assets') loadGuestAssets();
-  }
-}
-
-window.addEventListener('storage', (e) => {
-  if (e.key === 'ny-game-msg' && e.newValue) {
-    try { handleMessage({data: JSON.parse(e.newValue)}); } catch(err) {}
-  }
-  if (e.key === 'ny-guest-active') {
-    if (currentMode === 'operator') {
-      updateStatus(e.newValue === 'true' ? 'connected' : 'waiting');
-    }
-  }
-  if (e.key === 'ny-words' && currentMode === 'operator') {
-    loadOperatorWords();
-  }
-  if (e.key === 'ny-pending' && currentMode === 'operator') {
-    loadModerationQueue();
-  }
-  if (e.key === 'ny-assets-changed') {
-    if (currentMode === 'guest') {
-      loadGuestAssets();
-    } else if (currentMode === 'operator') {
-      updateUploadButtonState('bgUploadBtn', localStorage.getItem('ny-bg-asset'));
-      updateUploadButtonState('treeUploadBtn', localStorage.getItem('ny-tree-asset'));
-    }
-  }
-});
-
-function playNotificationSound() {
-  try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.1, ac.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.3);
-    osc.connect(gain);
-    gain.connect(ac.destination);
-    osc.start();
-    osc.stop(ac.currentTime + 0.3);
-    setTimeout(() => {
-      const osc2 = ac.createOscillator();
-      const gain2 = ac.createGain();
-      osc2.type = 'sine';
-      osc2.frequency.value = 1100;
-      gain2.gain.setValueAtTime(0.1, ac.currentTime);
-      gain2.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.3);
-      osc2.connect(gain2);
-      gain2.connect(ac.destination);
-      osc2.start();
-      osc2.stop(ac.currentTime + 0.3);
-    }, 150);
-  } catch(e) {}
-}
-
-function loadOperatorWords() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('ny-words') || '[]');
-    renderWordsList(saved);
-    document.getElementById('wordCounter').textContent = saved.length + ' слов';
-    document.getElementById('startBtn').disabled = saved.length === 0;
-  } catch(e) {}
-}
-
 function updateUploadButtonState(btnId, hasAsset) {
   const btn = document.getElementById(btnId);
   if (!btn) return;
@@ -1205,17 +1306,14 @@ function updateUploadButtonState(btnId, hasAsset) {
 function updateStatus(state) {
   const status = document.getElementById('status');
   if (state === 'connected') {
-    status.textContent = '✅ Экран гостей подключён';
+    status.textContent = '✅ Подключено к Firebase (работает между устройствами)';
     status.className = 'status connected';
+  } else if (state === 'error') {
+    status.textContent = '❌ Ошибка подключения к Firebase';
+    status.className = 'status error';
   } else {
-    status.textContent = '⏳ Ожидание подключения экрана гостей...';
+    status.textContent = '⏳ Подключение к Firebase...';
     status.className = 'status waiting';
-  }
-}
-
-function checkGuestConnection() {
-  if (localStorage.getItem('ny-guest-active') === 'true') {
-    updateStatus('connected');
   }
 }
 
@@ -1228,22 +1326,11 @@ function handleBgUpload(event) {
   }
   const reader = new FileReader();
   reader.onload = (e) => {
-    saveBgAsset(e.target.result);
+    assetsRef.update({ bg: e.target.result });
     updateUploadButtonState('bgUploadBtn', true);
   };
   reader.readAsDataURL(file);
   event.target.value = '';
-}
-
-function saveBgAsset(src) {
-  try {
-    localStorage.setItem('ny-bg-asset', src);
-    localStorage.setItem('ny-assets-changed', Date.now().toString());
-  } catch(e) {
-    alert('Не удалось сохранить изображение.');
-    return;
-  }
-  sendMessage({type: 'update-assets'});
 }
 
 function handleTreeUpload(event) {
@@ -1255,22 +1342,11 @@ function handleTreeUpload(event) {
   }
   const reader = new FileReader();
   reader.onload = (e) => {
-    saveTreeAsset(e.target.result);
+    assetsRef.update({ tree: e.target.result });
     updateUploadButtonState('treeUploadBtn', true);
   };
   reader.readAsDataURL(file);
   event.target.value = '';
-}
-
-function saveTreeAsset(src) {
-  try {
-    localStorage.setItem('ny-tree-asset', src);
-    localStorage.setItem('ny-assets-changed', Date.now().toString());
-  } catch(e) {
-    alert('Не удалось сохранить изображение.');
-    return;
-  }
-  sendMessage({type: 'update-assets'});
 }
 
 function openGuestScreen() {
@@ -1281,7 +1357,6 @@ function openGuestScreen() {
     alert('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна.');
     return;
   }
-  setTimeout(() => updateStatus('connected'), 1000);
 }
 
 function addWord() {
@@ -1289,80 +1364,96 @@ function addWord() {
   const word = input.value.trim();
   if (!word) return;
   
-  const currentWords = JSON.parse(localStorage.getItem('ny-words') || '[]');
-  if (currentWords.length >= ballPositions.length) {
-    alert('Максимум ' + ballPositions.length + ' слов!');
-    return;
-  }
-  
-  // Слова от оператора НЕ проходят модерацию — сразу на ёлку
-  const index = currentWords.length;
-  const color = ballColors[index % ballColors.length];
-  
-  currentWords.push({word: word, color: color, fromGuest: false});
-  localStorage.setItem('ny-words', JSON.stringify(currentWords));
-  
-  input.value = '';
-  input.focus();
-  
-  sendMessage({type: 'word-added', word: word, index: index, color: color, fromGuest: false});
-  
-  loadOperatorWords();
+  wordsRef.once('value', (snapshot) => {
+    const currentWords = snapshot.val() || [];
+    if (currentWords.length >= ballPositions.length) {
+      alert('Максимум ' + ballPositions.length + ' слов!');
+      return;
+    }
+    
+    const color = ballColors[currentWords.length % ballColors.length];
+    
+    wordsRef.push({
+      word: word,
+      color: color,
+      fromGuest: false
+    });
+    
+    input.value = '';
+    input.focus();
+  });
 }
 
-function removeWord(index) {
-  const currentWords = JSON.parse(localStorage.getItem('ny-words') || '[]');
-  currentWords.splice(index, 1);
-  localStorage.setItem('ny-words', JSON.stringify(currentWords));
-  
-  sendMessage({type: 'reset'});
-  currentWords.forEach((w, i) => {
-    sendMessage({type: 'word-added', word: w.word, index: i, color: w.color, fromGuest: w.fromGuest});
-  });
-  
-  loadOperatorWords();
+function removeWord(key) {
+  wordsRef.child(key).remove();
 }
 
 function renderWordsList(words) {
   const list = document.getElementById('wordsList');
-  if (words.length === 0) {
+  const wordsArray = Object.entries(words);
+  
+  if (wordsArray.length === 0) {
     list.innerHTML = '<div style="color:#666; margin:auto; text-align:center;">Пока нет слов. Добавьте первое!</div>';
     return;
   }
+  
   list.innerHTML = '';
-  words.forEach((w, i) => {
+  wordsArray.forEach(([key, w]) => {
     const chip = document.createElement('div');
     chip.className = 'word-chip ' + (w.fromGuest ? 'from-guest' : 'from-operator');
     chip.style.background = `linear-gradient(135deg, ${w.color[0]}, ${w.color[1]})`;
-    chip.innerHTML = `<span>${escapeHtml(w.word)}</span><span class="remove" onclick="removeWord(${i})">✕</span>`;
+    chip.innerHTML = `<span>${escapeHtml(w.word)}</span><span class="remove" onclick="removeWord('${key}')">✕</span>`;
     list.appendChild(chip);
+  });
+}
+
+function renderBalls(words) {
+  const container = document.getElementById('ballsContainer');
+  container.innerHTML = '';
+  
+  const wordsArray = Object.entries(words);
+  wordsArray.forEach(([key, w], index) => {
+    if (index >= ballPositions.length) return;
+    
+    const pos = ballPositions[index];
+    const colorPair = w.color || ballColors[index % ballColors.length];
+    const ball = document.createElement('div');
+    ball.className = 'ball';
+    ball.style.background = `radial-gradient(circle at 30% 30%, ${colorPair[0]}, ${colorPair[1]})`;
+    ball.style.color = '#fff';
+    ball.style.left = `calc(${pos.x / 400 * 100}% - 27px)`;
+    ball.style.top = `calc(${pos.y / 600 * 100}% - 27px)`;
+    ball.textContent = w.word;
+    container.appendChild(ball);
   });
 }
 
 function resetAll() {
   if (!confirm('Сбросить все слова, очередь модерации и надписи?')) return;
-  localStorage.removeItem('ny-words');
-  localStorage.removeItem('ny-pending');
+  wordsRef.remove();
+  pendingRef.remove();
+  startedRef.set('reset');
   document.getElementById('wordInput').value = '';
   document.getElementById('finalInput').value = '';
-  loadOperatorWords();
-  loadModerationQueue();
-  sendMessage({type: 'reset'});
+  setTimeout(() => startedRef.remove(), 1000);
 }
 
 function startShow() {
-  const currentWords = JSON.parse(localStorage.getItem('ny-words') || '[]');
-  if (currentWords.length === 0) return;
-  const finalMessage = document.getElementById('finalInput').value.trim() || 'С Новым Годом!';
-  isStarted = true;
-  document.getElementById('startBtn').disabled = true;
-  document.getElementById('startBtn').textContent = '🎆 Магия запущена!';
-  sendMessage({type: 'start', finalMessage: finalMessage});
-  setTimeout(() => {
-    document.getElementById('startBtn').textContent = '🚀 ЗАПУСТИТЬ МАГИЮ';
-    document.getElementById('startBtn').disabled = false;
-    isStarted = false;
-  }, 10000);
+  wordsRef.once('value', (snapshot) => {
+    const currentWords = snapshot.val() || [];
+    if (currentWords.length === 0) return;
+    const finalMessage = document.getElementById('finalInput').value.trim() || 'С Новым Годом!';
+    isStarted = true;
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('startBtn').textContent = '🎆 Магия запущена!';
+    startedRef.set('start:' + finalMessage);
+    setTimeout(() => {
+      startedRef.remove();
+      document.getElementById('startBtn').textContent = '🚀 ЗАПУСТИТЬ МАГИЮ';
+      document.getElementById('startBtn').disabled = false;
+      isStarted = false;
+    }, 10000);
+  });
 }
 
 // ===== ГОСТЬ: ЁЛКА =====
@@ -1423,42 +1514,6 @@ function createGarland() {
   });
 }
 
-function loadExistingWords() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('ny-words') || '[]');
-    saved.forEach((w, i) => {
-      addBallToTree(w.word, i, w.color);
-    });
-    if (saved.length > 0) document.getElementById('waitingMsg').classList.add('hidden');
-  } catch(e) {}
-}
-
-function addBallToTree(word, index, color) {
-  const container = document.getElementById('ballsContainer');
-  const existing = container.querySelector(`[data-index="${index}"]`);
-  if (existing) return;
-  
-  const pos = ballPositions[index];
-  if (!pos) return;
-  
-  const colorPair = color || ballColors[index % ballColors.length];
-  const ball = document.createElement('div');
-  ball.className = 'ball';
-  ball.dataset.index = index;
-  ball.style.background = `radial-gradient(circle at 30% 30%, ${colorPair[0]}, ${colorPair[1]})`;
-  ball.style.color = '#fff';
-  ball.style.left = `calc(${pos.x / 400 * 100}% - 27px)`;
-  ball.style.top = `calc(${pos.y / 600 * 100}% - 27px)`;
-  ball.textContent = word;
-  container.appendChild(ball);
-}
-
-function removeBallFromTree(index) {
-  const container = document.getElementById('ballsContainer');
-  const ball = container.querySelector(`[data-index="${index}"]`);
-  if (ball) ball.remove();
-}
-
 function resetGuestScreen() {
   document.getElementById('ballsContainer').innerHTML = '';
   document.getElementById('waitingMsg').classList.remove('hidden');
@@ -1466,7 +1521,6 @@ function resetGuestScreen() {
   document.getElementById('treeWrapper').style.transform = '';
   document.getElementById('treeWrapper').style.opacity = '1';
   document.getElementById('explosionCanvas').classList.add('hidden');
-  loadExistingWords();
 }
 
 function startAnimation(finalMessage) {
