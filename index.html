@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Новогодняя Ёлка Желаний</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .sky {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at bottom, #1b2a4a 0%, #0a0e2a 50%, #000 100%);
+    z-index: 0;
+  }
+  .stars, .stars2, .stars3 {
+    position: absolute; inset: 0;
+    background-image: 
+      radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 40px 70px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+      radial-gradient(2px 2px at 160px 120px, #fff, transparent);
+    background-size: 400px 200px;
+    animation: twinkle 4s infinite;
+  }
+  .stars2 { background-size: 600px 300px; animation-duration: 6s; opacity: 0.7; }
+  .stars3 { background-size: 800px 400px; animation-duration: 8s; opacity: 0.5; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .snowflake {
+    position: fixed; color: #fff; font-size: 1em; top: -10%;
+    animation: fall linear infinite;
+    z-index: 1; pointer-events: none; opacity: 0.7;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  .hidden { display: none !important; }
+
+  .operator-screen {
+    position: fixed; inset: 0; z-index: 50;
+    padding: 20px; overflow-y: auto;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+  }
+  .op-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+  }
+  .op-header h2 {
+    color: #ffd700; font-size: 2em;
+    text-shadow: 0 0 20px rgba(255,215,0,0.5);
+  }
+
+  .op-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 20px; max-width: 1400px; margin: 0 auto;
+  }
+  @media (max-width: 900px) { .op-grid { grid-template-columns: 1fr; } }
+
+  .op-panel {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 25px;
+    backdrop-filter: blur(10px);
+  }
+  .op-panel h3 { color: #ffd700; margin-bottom: 15px; font-size: 1.3em; }
+
+  .input-row { display: flex; gap: 10px; margin-bottom: 15px; }
+  .op-input {
+    flex: 1; padding: 15px; font-size: 1.1em;
+    background: rgba(0,0,0,0.4);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 10px; color: #fff; outline: none;
+    transition: border-color 0.3s;
+  }
+  .op-input:focus { border-color: #ffd700; }
+  .op-input.big { font-size: 1.3em; padding: 20px; }
+
+  .btn {
+    padding: 15px 30px; font-size: 1.1em; font-weight: bold;
+    border: none; border-radius: 10px; cursor: pointer;
+    transition: all 0.3s; color: #fff;
+  }
+  .add-btn { background: linear-gradient(135deg, #11998e, #38ef7d); }
+  .add-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(56,239,125,0.4); }
+
+  .upload-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    width: 100%; padding: 18px; font-size: 1.2em;
+    margin-bottom: 12px;
+    box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+  }
+  .upload-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102,126,234,0.6); }
+  .upload-btn.tree { background: linear-gradient(135deg, #11998e, #38ef7d); box-shadow: 0 5px 20px rgba(17,153,142,0.4); }
+  .upload-btn.tree:hover { box-shadow: 0 10px 30px rgba(17,153,142,0.6); }
+  .upload-btn.loaded {
+    background: linear-gradient(135deg, #38ef7d, #11998e) !important;
+    box-shadow: 0 0 20px rgba(56,239,125,0.6);
+  }
+  .upload-btn .status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    display: inline-block;
+  }
+  .upload-btn.loaded .status-dot {
+    background: #fff;
+    box-shadow: 0 0 10px #fff;
+  }
+
+  .open-guest-btn {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    width: 100%; padding: 20px; font-size: 1.3em;
+    margin-bottom: 15px; box-shadow: 0 5px 20px rgba(79,172,254,0.4);
+  }
+  .open-guest-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(79,172,254,0.6); }
+
+  .garland-btn {
+    background: linear-gradient(135deg, #fa709a, #fee140);
+    width: 100%; padding: 20px; font-size: 1.3em;
+    margin-bottom: 15px; box-shadow: 0 5px 20px rgba(250,112,154,0.4);
+  }
+  .garland-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(250,112,154,0.6); }
+  .garland-btn.active {
+    background: linear-gradient(135deg, #fee140, #fa709a);
+    box-shadow: 0 0 30px rgba(254,225,64,0.8);
+    animation: garlandPulse 1s infinite;
+  }
+  @keyframes garlandPulse {
+    0%, 100% { box-shadow: 0 0 30px rgba(254,225,64,0.8); }
+    50% { box-shadow: 0 0 50px rgba(250,112,154,1); }
+  }
+
+  .moderation-panel {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 25px;
+    margin-top: 20px;
+  }
+  .moderation-panel h3 { color: #ffd700; margin-bottom: 15px; font-size: 1.3em; }
+  
+  .auto-mod-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+  }
+  .auto-mod-toggle label {
+    cursor: pointer;
+    flex: 1;
+    font-size: 0.95em;
+  }
+  .toggle-switch {
+    position: relative;
+    width: 50px;
+    height: 26px;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #555;
+    border-radius: 26px;
+    transition: 0.3s;
+  }
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    height: 20px; width: 20px;
+    left: 3px; bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: #38ef7d; }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(24px); }
+
+  .pending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .pending-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    border-left: 4px solid #feca57;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(-20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .pending-item .word-text {
+    flex: 1;
+    font-size: 1.1em;
+    font-weight: bold;
+  }
+  .pending-item .word-author {
+    font-size: 0.85em;
+    color: #aaa;
+  }
+  .pending-item .bad-word {
+    border-left-color: #ff4a4a;
+    background: rgba(255,74,74,0.1);
+  }
+  .pending-item .bad-word .word-text {
+    color: #ff4a4a;
+  }
+  .approve-btn {
+    padding: 8px 15px;
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+  .approve-btn:hover { transform: scale(1.05); }
+  .reject-btn {
+    padding: 8px 15px;
+    background: linear-gradient(135deg, #ff4a4a, #cc0000);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+  .reject-btn:hover { transform: scale(1.05); }
+  .pending-empty {
+    text-align: center;
+    color: #888;
+    padding: 20px;
+    font-style: italic;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: #ff4a4a;
+    border-radius: 10px;
+    font-size: 0.75em;
+    margin-left: 10px;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .words-list {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    min-height: 100px; padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px; max-height: 300px; overflow-y: auto;
+  }
+  .word-chip {
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #ff6b6b, #feca57);
+    border-radius: 25px; color: #fff; font-weight: bold;
+    display: flex; align-items: center; gap: 10px;
+    animation: popIn 0.4s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .word-chip .remove {
+    cursor: pointer; background: rgba(0,0,0,0.3);
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9em;
+  }
+  .word-chip .remove:hover { background: rgba(0,0,0,0.6); }
+
+  .start-btn {
+    width: 100%; padding: 30px; font-size: 2em;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    margin-top: 20px; box-shadow: 0 10px 40px rgba(245,87,108,0.4);
+  }
+  .start-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 50px rgba(245,87,108,0.6); }
+  .start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .reset-btn {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, #434343, #000);
+    margin-top: 10px;
+  }
+
+  .status {
+    margin-top: 15px; padding: 12px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px; text-align: center; color: #aac;
+  }
+  .status.connected { color: #38ef7d; border: 1px solid #38ef7d; }
+  .status.waiting { color: #feca57; border: 1px solid #feca57; }
+
+  .counter {
+    display: inline-block; padding: 5px 15px;
+    background: rgba(255,215,0,0.2);
+    border: 1px solid #ffd700;
+    border-radius: 20px; color: #ffd700;
+    font-weight: bold; margin-left: 10px;
+  }
+  .hint { font-size: 0.85em; color: #888; margin-top: 10px; font-style: italic; }
+
+  .file-input { display: none; }
+
+  /* Инструкция по запуску */
+  .setup-instructions {
+    background: rgba(255,193,7,0.1);
+    border: 2px solid #ffc107;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .setup-instructions h3 {
+    color: #ffc107;
+    margin-bottom: 15px;
+    font-size: 1.2em;
+  }
+  .setup-instructions ol {
+    margin-left: 20px;
+    color: #fff;
+    line-height: 1.8;
+  }
+  .setup-instructions code {
+    background: rgba(0,0,0,0.5);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-family: monospace;
+    color: #38ef7d;
+  }
+  .setup-instructions .warning {
+    color: #ff6b6b;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  .guest-screen {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 1200px; overflow: hidden;
+  }
+
+  .room-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 80%, rgba(255,200,100,0.15) 0%, transparent 50%),
+                linear-gradient(180deg, #1a0f0a 0%, #2a1810 30%, #1a0f0a 100%);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+    transition: background 0.5s;
+  }
+
+  .tree-scene {
+    position: relative;
+    width: 100%; height: 100%;
+    z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .tree-wrapper {
+    position: relative;
+    width: 500px; height: 700px;
+    transform-style: preserve-3d;
+    transition: transform 0.1s linear;
+  }
+
+  .tree-image {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%; height: 90%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px rgba(0,255,100,0.3));
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .garland-light {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+    opacity: 0;
+    z-index: 5;
+    transition: opacity 0.3s;
+  }
+  .garland-light.on {
+    opacity: 1;
+    animation: blink 1s infinite;
+  }
+  .garland-light.on.shimmer {
+    animation: shimmer 2s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.7); }
+  }
+  @keyframes shimmer {
+    0% { opacity: 0.4; transform: scale(0.8); filter: hue-rotate(0deg); }
+    25% { opacity: 1; transform: scale(1.3); filter: hue-rotate(90deg); }
+    50% { opacity: 0.6; transform: scale(1); filter: hue-rotate(180deg); }
+    75% { opacity: 1; transform: scale(1.2); filter: hue-rotate(270deg); }
+    100% { opacity: 0.4; transform: scale(0.8); filter: hue-rotate(360deg); }
+  }
+
+  .ball {
+    position: absolute;
+    width: 55px; height: 55px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: bold; font-size: 0.7em;
+    text-align: center; padding: 5px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    animation: ballAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 
+      inset -5px -5px 15px rgba(0,0,0,0.4),
+      inset 5px 5px 15px rgba(255,255,255,0.3),
+      0 0 15px currentColor;
+    word-break: break-word; line-height: 1.1;
+    z-index: 10;
+  }
+  .ball::before {
+    content: '';
+    position: absolute; top: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 10px;
+    background: #c0c0c0; border-radius: 2px;
+    box-shadow: 0 0 3px rgba(0,0,0,0.5);
+  }
+  @keyframes ballAppear {
+    0% { transform: scale(0) translateY(-50px); opacity: 0; }
+    60% { transform: scale(1.2) translateY(0); }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .explosion-canvas {
+    position: fixed; inset: 0; z-index: 200;
+    pointer-events: none;
+  }
+
+  .final-message {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 300; padding: 40px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1s;
+  }
+  .final-message.show { opacity: 1; }
+  .final-text {
+    font-size: 6vw; font-weight: 900;
+    text-align: center; color: #fff;
+    text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6b00, 0 0 80px #ff0080, 0 0 120px #ff0080;
+    animation: glowPulse 2s infinite;
+    line-height: 1.2; max-width: 90vw;
+  }
+  @keyframes glowPulse {
+    0%, 100% { 
+      text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6b00, 0 0 80px #ff0080;
+      transform: scale(1);
+    }
+    50% { 
+      text-shadow: 0 0 30px #ffd700, 0 0 60px #ff6b00, 0 0 120px #ff0080, 0 0 160px #ffd700;
+      transform: scale(1.03);
+    }
+  }
+
+  .waiting-msg {
+    position: absolute; bottom: 5%; left: 50%;
+    transform: translateX(-50%);
+    color: #ffd700; font-size: 1.3em;
+    text-align: center; animation: pulse 2s infinite;
+    z-index: 5; text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+
+  .qr-overlay {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.7);
+    padding: 15px;
+    border-radius: 15px;
+    border: 2px solid #ffd700;
+    z-index: 20;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+  .qr-overlay h4 {
+    color: #ffd700;
+    margin-bottom: 10px;
+    font-size: 0.95em;
+  }
+  .qr-overlay p {
+    color: #ccc;
+    font-size: 0.8em;
+    margin-top: 8px;
+  }
+  #qrcode {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    display: inline-block;
+  }
+
+  .mobile-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, #1a0033 0%, #0d001a 100%);
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .mobile-container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px 0;
+  }
+  .mobile-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .mobile-header h1 {
+    font-size: 2em;
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255,215,0,0.5);
+    margin-bottom: 10px;
+  }
+  .mobile-header p {
+    color: #aaa;
+    font-size: 1.1em;
+  }
+  .mobile-form {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+  .mobile-form label {
+    display: block;
+    color: #ffd700;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+  .mobile-input {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.1em;
+    background: rgba(0,0,0,0.4);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: #fff;
+    outline: none;
+    margin-bottom: 15px;
+  }
+  .mobile-input:focus { border-color: #ffd700; }
+  .mobile-submit {
+    width: 100%;
+    padding: 18px;
+    font-size: 1.2em;
+    font-weight: bold;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .mobile-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(245,87,108,0.4); }
+  .mobile-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .mobile-message {
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-top: 15px;
+    font-weight: bold;
+  }
+  .mobile-message.success {
+    background: rgba(56,239,125,0.2);
+    color: #38ef7d;
+    border: 1px solid #38ef7d;
+  }
+  .mobile-message.error {
+    background: rgba(255,74,74,0.2);
+    color: #ff4a4a;
+    border: 1px solid #ff4a4a;
+  }
+  .mobile-message.waiting {
+    background: rgba(254,202,87,0.2);
+    color: #feca57;
+    border: 1px solid #feca57;
+  }
+
+  .mobile-rules {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .mobile-rules h3 {
+    color: #ffd700;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+  }
+  .mobile-rules ul {
+    list-style: none;
+    color: #aaa;
+  }
+  .mobile-rules li {
+    padding: 5px 0;
+    padding-left: 25px;
+    position: relative;
+  }
+  .mobile-rules li:before {
+    content: '✨';
+    position: absolute;
+    left: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="stars"></div>
+<div class="stars2"></div>
+<div class="stars3"></div>
+
+<div class="operator-screen" id="operatorScreen">
+  <div class="op-header">
+    <h2>🎛️ Пульт Оператора <span class="counter" id="wordCounter">0 слов</span></h2>
+  </div>
+
+  <div class="op-grid">
+    <div class="op-panel">
+      <h3>🎨 Слова для шаров</h3>
+      <div class="input-row">
+        <input type="text" class="op-input" id="wordInput" placeholder="Введите слово..." maxlength="20">
+        <button class="btn add-btn" onclick="addWord()">➕ Добавить</button>
+      </div>
+      <div class="words-list" id="wordsList">
+        <div style="color:#666; margin:auto; text-align:center;">Пока нет слов. Добавьте первое!</div>
+      </div>
+      <p class="hint">Каждое слово станет новогодним шаром на ёлке</p>
+
+      <div class="moderation-panel">
+        <h3>📥 Входящие фразы от гостей <span class="badge hidden" id="pendingBadge">0</span></h3>
+        
+        <div class="auto-mod-toggle">
+          <label class="toggle-switch">
+            <input type="checkbox" id="autoModToggle" onchange="toggleAutoMod()">
+            <span class="toggle-slider"></span>
+          </label>
+          <label for="autoModToggle">
+            <strong>Автомодерация</strong><br>
+            <small style="color:#888;">Безопасные фразы проходят сразу</small>
+          </label>
+        </div>
+
+        <div class="pending-list" id="pendingList">
+          <div class="pending-empty">Ожидание фраз от гостей...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="op-panel">
+      <!-- Инструкция по запуску -->
+      <div class="setup-instructions" id="setupInstructions">
+        <h3>⚠️ Важно: Как сделать QR-код рабочим</h3>
+        <ol>
+          <li>Откройте командную строку (Windows) или терминал (Mac/Linux)</li>
+          <li>Перейдите в папку с файлом: <code>cd путь/к/папке</code></li>
+          <li>Запустите сервер: <code>python -m http.server 8000</code></li>
+          <li>Откройте в браузере: <code>http://localhost:8000</code></li>
+          <li>Теперь QR-код будет работать! 🎉</li>
+        </ol>
+        <p class="warning">⚠️ Если открываете файл напрямую (file://), QR не будет работать на телефоне!</p>
+      </div>
+
+      <h3>🖼️ Загрузка изображений для экрана зрителей</h3>
+      
+      <button class="btn upload-btn" id="bgUploadBtn" onclick="document.getElementById('bgFileInput').click()">
+        <span class="status-dot"></span>
+        🏠 Загрузить фон комнаты
+      </button>
+      <input type="file" id="bgFileInput" class="file-input" accept="image/jpeg,image/png,image/jpg,image/webp" onchange="handleBgUpload(event)">
+      <p class="hint" style="margin-top:-8px; margin-bottom:12px;">Фон появится на экране зрителей. Если не загружать — останется дефолтный.</p>
+      
+      <button class="btn upload-btn tree" id="treeUploadBtn" onclick="document.getElementById('treeFileInput').click()">
+        <span class="status-dot"></span>
+        🎄 Загрузить изображение ёлки
+      </button>
+      <input type="file" id="treeFileInput" class="file-input" accept="image/jpeg,image/png,image/jpg,image/webp" onchange="handleTreeUpload(event)">
+      <p class="hint" style="margin-top:-8px; margin-bottom:12px;">Ёлка сразу появится на экране зрителей (лучше PNG с прозрачным фоном).</p>
+
+      <button class="btn open-guest-btn" onclick="openGuestScreen()">
+        🖥️ Открыть экран зрителей (новая вкладка)
+      </button>
+      
+      <button class="btn garland-btn" id="garlandBtn" onclick="toggleGarland()">
+        💡 Включить гирлянду
+      </button>
+
+      <h3 style="margin-top: 20px;">✨ Финальная надпись</h3>
+      <input type="text" class="op-input big" id="finalInput" placeholder="С Новым Годом!" maxlength="100">
+      <p class="hint">Эта надпись появится после взрыва ёлки</p>
+
+      <button class="btn start-btn" id="startBtn" onclick="startShow()" disabled>
+        🚀 ЗАПУСТИТЬ МАГИЮ
+      </button>
+      <button class="btn reset-btn" onclick="resetAll()">🔄 Сбросить всё</button>
+
+      <div class="status" id="status">Ожидание подключения экрана гостей...</div>
+    </div>
+  </div>
+</div>
+
+<div class="guest-screen hidden" id="guestScreen">
+  <div class="room-bg" id="roomBg"></div>
+  
+  <div class="tree-scene">
+    <div class="tree-wrapper" id="treeWrapper">
+      <img class="tree-image" id="treeImage" src="" alt="Ёлка">
+      <div id="ballsContainer"></div>
+      <div id="garlandContainer"></div>
+    </div>
+    <div class="waiting-msg" id="waitingMsg">✨ Ожидание слов от оператора... ✨</div>
+    
+    <div class="qr-overlay" id="qrOverlay">
+      <h4>📱 Отсканируй QR</h4>
+      <div id="qrcode"></div>
+      <p>чтобы добавить своё слово на ёлку!</p>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-screen hidden" id="mobileScreen">
+  <div class="mobile-container">
+    <div class="mobile-header">
+      <h1>🎄 Добавь своё слово!</h1>
+      <p>Твоя фраза появится на новогодней ёлке</p>
+    </div>
+
+    <div class="mobile-form">
+      <label for="guestName">Твоё имя (необязательно)</label>
+      <input type="text" class="mobile-input" id="guestName" placeholder="Как тебя зовут?" maxlength="20">
+      
+      <label for="guestWord">Твоё слово или пожелание</label>
+      <input type="text" class="mobile-input" id="guestWord" placeholder="Например: Счастья!" maxlength="20">
+      
+      <button class="mobile-submit" id="submitBtn" onclick="submitGuestWord()">
+        🎁 Отправить на ёлку
+      </button>
+      
+      <div class="mobile-message hidden" id="mobileMessage"></div>
+    </div>
+
+    <div class="mobile-rules">
+      <h3>📋 Правила</h3>
+      <ul>
+        <li>Максимум 20 символов</li>
+        <li>Только позитивные слова</li>
+        <li>Одно слово за раз</li>
+        <li>Все фразы проходят модерацию</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<canvas class="explosion-canvas hidden" id="explosionCanvas"></canvas>
+
+<div class="final-message" id="finalMessage">
+  <div class="final-text" id="finalText"></div>
+</div>
+
+<script>
+const DEFAULT_TREE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 700">
+  <rect x="185" y="620" width="30" height="60" fill="#4a2511"/>
+  <polygon points="200,100 50,620 350,620" fill="#0d5c2a" stroke="#0a4a20" stroke-width="2"/>
+  <polygon points="200,150 70,580 330,580" fill="#0f6b30" stroke="#0d5c2a" stroke-width="2"/>
+  <polygon points="200,200 90,540 310,540" fill="#117a36" stroke="#0f6b30" stroke-width="2"/>
+  <polygon points="200,250 110,500 290,500" fill="#138a3c" stroke="#117a36" stroke-width="2"/>
+  <polygon points="200,300 130,460 270,460" fill="#159942" stroke="#138a3c" stroke-width="2"/>
+  <polygon points="200,350 150,420 250,420" fill="#17a848" stroke="#159942" stroke-width="2"/>
+  <polygon points="200,400 170,380 230,380" fill="#19b74e" stroke="#17a848" stroke-width="2"/>
+  <polygon points="200,50 210,75 235,75 215,90 222,115 200,100 178,115 185,90 165,75 190,75" fill="#ffd700" stroke="#ffed4e" stroke-width="1"/>
+  <circle cx="200" cy="150" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="180" cy="180" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="220" cy="180" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="160" cy="220" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="200" cy="220" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="240" cy="220" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="140" cy="260" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="180" cy="260" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="220" cy="260" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="260" cy="260" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="120" cy="300" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="160" cy="300" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="200" cy="300" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="240" cy="300" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="280" cy="300" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="100" cy="340" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="140" cy="340" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="180" cy="340" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="220" cy="340" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="260" cy="340" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="300" cy="340" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="80" cy="380" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="120" cy="380" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="160" cy="380" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="200" cy="380" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="240" cy="380" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="280" cy="380" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="320" cy="380" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="90" cy="420" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="130" cy="420" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="170" cy="420" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="210" cy="420" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="250" cy="420" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="290" cy="420" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="310" cy="420" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="100" cy="460" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="140" cy="460" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="180" cy="460" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="220" cy="460" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="260" cy="460" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="300" cy="460" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="110" cy="500" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="150" cy="500" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="190" cy="500" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="230" cy="500" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="270" cy="500" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="290" cy="500" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="120" cy="540" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="160" cy="540" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="200" cy="540" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="240" cy="540" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="280" cy="540" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="130" cy="580" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="170" cy="580" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="210" cy="580" r="4" fill="#ffeb3b" opacity="0.9"/>
+  <circle cx="250" cy="580" r="3" fill="#ffeb3b" opacity="0.8"/>
+  <circle cx="270" cy="580" r="4" fill="#ffeb3b" opacity="0.9"/>
+</svg>
+`)}`;
+
+let words = [];
+let pendingWords = [];
+let channel = null;
+let isStarted = false;
+let garlandOn = false;
+let autoModEnabled = false;
+
+const badWords = [
+  'мат', 'блядь', 'блять', 'хуй', 'хуйня', 'пизда', 'пиздец', 'ебать', 'ебал', 'ебу',
+  'сука', 'сучка', 'говно', 'дерьмо', 'мудак', 'мудила', 'пидор', 'пидорас', 'залупа',
+  'хуёвый', 'пиздатый', 'ёбаный', 'ебучий', 'блядский', 'сучий', 'хуевый',
+  'fuck', 'shit', 'bitch', 'ass', 'dick', 'bastard', 'damn', 'hell',
+  'дурак', 'идиот', 'тупой', 'урод', 'ублюдок'
+];
+
+const ballPositions = [
+  {x: 200, y: 150}, {x: 160, y: 180}, {x: 240, y: 180},
+  {x: 140, y: 220}, {x: 200, y: 210}, {x: 260, y: 220},
+  {x: 120, y: 260}, {x: 170, y: 260}, {x: 230, y: 260}, {x: 280, y: 260},
+  {x: 110, y: 310}, {x: 160, y: 310}, {x: 210, y: 300}, {x: 260, y: 310}, {x: 300, y: 310},
+  {x: 100, y: 360}, {x: 150, y: 360}, {x: 200, y: 350}, {x: 250, y: 360}, {x: 310, y: 360},
+  {x: 90, y: 410}, {x: 140, y: 410}, {x: 190, y: 400}, {x: 240, y: 410}, {x: 290, y: 410},
+  {x: 80, y: 460}, {x: 130, y: 460}, {x: 180, y: 450}, {x: 230, y: 460}, {x: 280, y: 460},
+  {x: 110, y: 500}, {x: 170, y: 500}, {x: 230, y: 500}, {x: 290, y: 500}
+];
+
+const ballColors = [
+  ['#ff1744', '#b71c1c'], ['#ffd700', '#ff8f00'], ['#00e5ff', '#00838f'],
+  ['#e040fb', '#7b1fa2'], ['#69f0ae', '#1b5e20'], ['#ff4081', '#c2185b'],
+  ['#448aff', '#0d47a1'], ['#ff6e40', '#bf360c'], ['#ea80fc', '#6a1b9a'],
+  ['#b2ff59', '#33691e'], ['#ffab40', '#e65100'], ['#18ffff', '#006064'],
+];
+
+function createSnowflakes() {
+  const flakes = ['❄', '❅', '❆', '✦'];
+  for (let i = 0; i < 40; i++) {
+    const sf = document.createElement('div');
+    sf.className = 'snowflake';
+    sf.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    sf.style.left = Math.random() * 100 + '%';
+    sf.style.fontSize = (Math.random() * 1.2 + 0.5) + 'em';
+    sf.style.animationDuration = (Math.random() * 10 + 8) + 's';
+    sf.style.animationDelay = Math.random() * 10 + 's';
+    sf.style.opacity = Math.random() * 0.6 + 0.3;
+    document.body.appendChild(sf);
+  }
+}
+createSnowflakes();
+
+const hash = window.location.hash;
+let currentMode = 'operator';
+
+if (hash === '#guest') {
+  currentMode = 'guest';
+  document.getElementById('operatorScreen').classList.add('hidden');
+  document.getElementById('guestScreen').classList.remove('hidden');
+  initGuestMode();
+} else if (hash === '#mobile') {
+  currentMode = 'mobile';
+  document.getElementById('operatorScreen').classList.add('hidden');
+  document.getElementById('guestScreen').classList.add('hidden');
+  document.getElementById('mobileScreen').classList.remove('hidden');
+  initMobileMode();
+} else {
+  initOperatorMode();
+}
+
+function initOperatorMode() {
+  try {
+    channel = new BroadcastChannel('ny-tree-game');
+    channel.onmessage = handleMessage;
+  } catch(e) { console.warn('BroadcastChannel не поддерживается'); }
+  
+  updateStatus('waiting');
+  if (channel) channel.postMessage({type: 'operator-ready'});
+  checkGuestConnection();
+  
+  document.getElementById('wordInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addWord();
+  });
+  
+  updateUploadButtonState('bgUploadBtn', localStorage.getItem('ny-bg-asset'));
+  updateUploadButtonState('treeUploadBtn', localStorage.getItem('ny-tree-asset'));
+  
+  try {
+    const saved = localStorage.getItem('ny-pending-words');
+    if (saved) {
+      pendingWords = JSON.parse(saved);
+      renderPendingList();
+    }
+  } catch(e) {}
+  
+  // Проверяем, запущен ли через сервер
+  if (window.location.protocol === 'file:') {
+    document.getElementById('setupInstructions').classList.remove('hidden');
+  } else {
+    document.getElementById('setupInstructions').classList.add('hidden');
+  }
+}
+
+function checkGuestConnection() {
+  if (localStorage.getItem('ny-guest-active') === 'true') {
+    updateStatus('connected');
+  }
+}
+
+function initGuestMode() {
+  try {
+    channel = new BroadcastChannel('ny-tree-game');
+    channel.onmessage = handleMessage;
+  } catch(e) { console.warn('BroadcastChannel не поддерживается'); }
+  
+  createGarland();
+  if (channel) channel.postMessage({type: 'guest-ready'});
+  localStorage.setItem('ny-guest-active', 'true');
+  
+  loadGuestAssets();
+  loadExistingWords();
+  generateQR();
+}
+
+function initMobileMode() {
+  document.getElementById('guestWord').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') submitGuestWord();
+  });
+}
+
+function generateQR() {
+  const qrContainer = document.getElementById('qrcode');
+  qrContainer.innerHTML = '';
+  
+  const baseUrl = window.location.href.split('#')[0];
+  const mobileUrl = baseUrl + '#mobile';
+  
+  // Проверяем, работает ли QR
+  if (window.location.protocol === 'file:') {
+    qrContainer.innerHTML = '<p style="color:red; font-size:0.9em;">QR не работает!<br>Запустите через сервер.<br>См. инструкцию выше.</p>';
+    return;
+  }
+  
+  try {
+    new QRCode(qrContainer, {
+      text: mobileUrl,
+      width: 120,
+      height: 120,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch(e) {
+    qrContainer.innerHTML = '<p style="color:red;">Ошибка QR</p>';
+  }
+}
+
+function sendMessage(data) {
+  if (channel) {
+    try { channel.postMessage(data); } catch(e) {}
+  }
+  try {
+    localStorage.setItem('ny-game-msg', JSON.stringify({...data, ts: Date.now()}));
+  } catch(e) {}
+}
+
+function handleMessage(e) {
+  const data = e.data;
+  if (currentMode === 'operator') {
+    if (data.type === 'guest-ready') updateStatus('connected');
+    if (data.type === 'guest-word-submitted') {
+      handleGuestWord(data.word, data.author);
+    }
+  } else if (currentMode === 'guest') {
+    if (data.type === 'operator-ready') channel.postMessage({type: 'guest-ready'});
+    if (data.type === 'word-added') {
+      addBallToTree(data.word, data.index, data.color);
+      document.getElementById('waitingMsg').classList.add('hidden');
+    }
+    if (data.type === 'word-removed') removeBallFromTree(data.index);
+    if (data.type === 'reset') resetGuestScreen();
+    if (data.type === 'start') startAnimation(data.finalMessage);
+    if (data.type === 'garland-toggle') setGarlandState(data.on);
+    if (data.type === 'update-assets') loadGuestAssets();
+  } else if (currentMode === 'mobile') {
+    if (data.type === 'word-approved') {
+      showMobileMessage('✅ Твоё слово одобрено и добавлено на ёлку!', 'success');
+    }
+    if (data.type === 'word-rejected') {
+      showMobileMessage('❌ К сожалению, твоё слово не прошло модерацию.', 'error');
+    }
+    if (data.type === 'word-pending') {
+      showMobileMessage('⏳ Твоё слово отправлено на модерацию. Жди!', 'waiting');
+    }
+  }
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'ny-game-msg' && e.newValue) {
+    try { handleMessage({data: JSON.parse(e.newValue)}); } catch(err) {}
+  }
+  if (e.key === 'ny-guest-active' && currentMode === 'operator') {
+    updateStatus(e.newValue === 'true' ? 'connected' : 'waiting');
+  }
+  if (e.key === 'ny-assets-changed') {
+    if (currentMode === 'guest') {
+      loadGuestAssets();
+    } else if (currentMode === 'operator') {
+      updateUploadButtonState('bgUploadBtn', localStorage.getItem('ny-bg-asset'));
+      updateUploadButtonState('treeUploadBtn', localStorage.getItem('ny-tree-asset'));
+    }
+  }
+  if (e.key === 'ny-pending-words' && currentMode === 'operator') {
+    try {
+      pendingWords = JSON.parse(e.newValue) || [];
+      renderPendingList();
+    } catch(err) {}
+  }
+});
+
+function containsBadWord(text) {
+  const lower = text.toLowerCase();
+  for (let bad of badWords) {
+    if (lower.includes(bad)) return true;
+  }
+  return false;
+}
+
+function handleGuestWord(word, author) {
+  const isBad = containsBadWord(word);
+  const pendingItem = {
+    id: Date.now(),
+    word: word,
+    author: author || 'Аноним',
+    isBad: isBad,
+    timestamp: new Date().toLocaleTimeString()
+  };
+  
+  pendingWords.push(pendingItem);
+  savePendingWords();
+  renderPendingList();
+  
+  if (autoModEnabled && !isBad) {
+    approveWord(pendingItem.id, true);
+  } else {
+    sendMessage({type: 'word-pending'});
+  }
+}
+
+function savePendingWords() {
+  try {
+    localStorage.setItem('ny-pending-words', JSON.stringify(pendingWords));
+  } catch(e) {}
+}
+
+function renderPendingList() {
+  const list = document.getElementById('pendingList');
+  const badge = document.getElementById('pendingBadge');
+  
+  if (pendingWords.length === 0) {
+    list.innerHTML = '<div class="pending-empty">Ожидание фраз от гостей...</div>';
+    badge.classList.add('hidden');
+    return;
+  }
+  
+  badge.textContent = pendingWords.length;
+  badge.classList.remove('hidden');
+  
+  list.innerHTML = '';
+  pendingWords.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'pending-item' + (item.isBad ? ' bad-word' : '');
+    div.innerHTML = `
+      <div style="flex:1;">
+        <div class="word-text">${item.word}</div>
+        <div class="word-author">👤 ${item.author} • ${item.timestamp}${item.isBad ? ' ⚠️ Подозрительное' : ''}</div>
+      </div>
+      <button class="approve-btn" onclick="approveWord(${item.id})">✅</button>
+      <button class="reject-btn" onclick="rejectWord(${item.id})">❌</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function approveWord(id, silent = false) {
+  const index = pendingWords.findIndex(p => p.id === id);
+  if (index === -1) return;
+  
+  const item = pendingWords[index];
+  pendingWords.splice(index, 1);
+  savePendingWords();
+  renderPendingList();
+  
+  addWordDirect(item.word);
+  
+  if (!silent) {
+    sendMessage({type: 'word-approved'});
+  }
+}
+
+function rejectWord(id) {
+  const index = pendingWords.findIndex(p => p.id === id);
+  if (index === -1) return;
+  
+  pendingWords.splice(index, 1);
+  savePendingWords();
+  renderPendingList();
+  
+  sendMessage({type: 'word-rejected'});
+}
+
+function toggleAutoMod() {
+  autoModEnabled = document.getElementById('autoModToggle').checked;
+}
+
+function addWord() {
+  const input = document.getElementById('wordInput');
+  const word = input.value.trim();
+  if (!word) return;
+  if (words.length >= ballPositions.length) {
+    alert('Максимум ' + ballPositions.length + ' слов!');
+    return;
+  }
+  
+  addWordDirect(word);
+  input.value = '';
+  input.focus();
+}
+
+function addWordDirect(word) {
+  if (words.length >= ballPositions.length) return;
+  
+  const index = words.length;
+  const color = ballColors[index % ballColors.length];
+  words.push({word: word, color: color});
+  
+  renderWordsList();
+  sendMessage({type: 'word-added', word: word, index: index, color: color});
+  
+  document.getElementById('startBtn').disabled = words.length === 0;
+  document.getElementById('wordCounter').textContent = words.length + ' слов';
+}
+
+function removeWord(index) {
+  words.splice(index, 1);
+  renderWordsList();
+  sendMessage({type: 'reset'});
+  words.forEach((w, i) => {
+    sendMessage({type: 'word-added', word: w.word, index: i, color: w.color});
+  });
+  document.getElementById('startBtn').disabled = words.length === 0;
+  document.getElementById('wordCounter').textContent = words.length + ' слов';
+}
+
+function renderWordsList() {
+  const list = document.getElementById('wordsList');
+  if (words.length === 0) {
+    list.innerHTML = '<div style="color:#666; margin:auto; text-align:center;">Пока нет слов. Добавьте первое!</div>';
+    return;
+  }
+  list.innerHTML = '';
+  words.forEach((w, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    chip.style.background = `linear-gradient(135deg, ${w.color[0]}, ${w.color[1]})`;
+    chip.innerHTML = `<span>${w.word}</span><span class="remove" onclick="removeWord(${i})">✕</span>`;
+    list.appendChild(chip);
+  });
+}
+
+function resetAll() {
+  if (!confirm('Сбросить все слова и надписи?')) return;
+  words = [];
+  pendingWords = [];
+  savePendingWords();
+  document.getElementById('wordInput').value = '';
+  document.getElementById('finalInput').value = '';
+  renderWordsList();
+  renderPendingList();
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('wordCounter').textContent = '0 слов';
+  if (garlandOn) toggleGarland();
+  sendMessage({type: 'reset'});
+}
+
+function submitGuestWord() {
+  const wordInput = document.getElementById('guestWord');
+  const nameInput = document.getElementById('guestName');
+  const submitBtn = document.getElementById('submitBtn');
+  
+  const word = wordInput.value.trim();
+  const author = nameInput.value.trim();
+  
+  if (!word) {
+    showMobileMessage('⚠️ Введи слово!', 'error');
+    return;
+  }
+  
+  if (word.length > 20) {
+    showMobileMessage('⚠️ Максимум 20 символов!', 'error');
+    return;
+  }
+  
+  submitBtn.disabled = true;
+  submitBtn.textContent = '⏳ Отправка...';
+  
+  sendMessage({type: 'guest-word-submitted', word: word, author: author});
+  
+  wordInput.value = '';
+  nameInput.value = '';
+  submitBtn.disabled = false;
+  submitBtn.textContent = '🎁 Отправить на ёлку';
+}
+
+function showMobileMessage(text, type) {
+  const msg = document.getElementById('mobileMessage');
+  msg.textContent = text;
+  msg.className = 'mobile-message ' + type;
+  msg.classList.remove('hidden');
+  
+  setTimeout(() => {
+    msg.classList.add('hidden');
+  }, 5000);
+}
+
+function handleBgUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    alert('Файл слишком большой! Максимум 8MB.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    saveBgAsset(e.target.result);
+    updateUploadButtonState('bgUploadBtn', true);
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function saveBgAsset(src) {
+  try {
+    localStorage.setItem('ny-bg-asset', src);
+    localStorage.setItem('ny-assets-changed', Date.now().toString());
+  } catch(e) {
+    alert('Не удалось сохранить изображение.');
+    return;
+  }
+  sendMessage({type: 'update-assets'});
+}
+
+function handleTreeUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    alert('Файл слишком большой! Максимум 8MB.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    saveTreeAsset(e.target.result);
+    updateUploadButtonState('treeUploadBtn', true);
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function saveTreeAsset(src) {
+  try {
+    localStorage.setItem('ny-tree-asset', src);
+    localStorage.setItem('ny-assets-changed', Date.now().toString());
+  } catch(e) {
+    alert('Не удалось сохранить изображение.');
+    return;
+  }
+  sendMessage({type: 'update-assets'});
+}
+
+function updateUploadButtonState(btnId, hasAsset) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (hasAsset) btn.classList.add('loaded');
+  else btn.classList.remove('loaded');
+}
+
+function updateStatus(state) {
+  const status = document.getElementById('status');
+  if (state === 'connected') {
+    status.textContent = '✅ Экран гостей подключён';
+    status.className = 'status connected';
+  } else {
+    status.textContent = '⏳ Ожидание подключения экрана гостей...';
+    status.className = 'status waiting';
+  }
+}
+
+function openGuestScreen() {
+  const baseUrl = window.location.href.split('#')[0];
+  const guestUrl = baseUrl + '#guest';
+  const guestWindow = window.open(guestUrl, '_blank', 'width=1200,height=800');
+  if (!guestWindow) {
+    alert('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна.');
+    return;
+  }
+  setTimeout(() => updateStatus('connected'), 1000);
+}
+
+function toggleGarland() {
+  garlandOn = !garlandOn;
+  const btn = document.getElementById('garlandBtn');
+  if (garlandOn) {
+    btn.textContent = '💡 Выключить гирлянду';
+    btn.classList.add('active');
+  } else {
+    btn.textContent = '💡 Включить гирлянду';
+    btn.classList.remove('active');
+  }
+  sendMessage({type: 'garland-toggle', on: garlandOn});
+}
+
+function setGarlandState(on) {
+  const lights = document.querySelectorAll('.garland-light');
+  lights.forEach((light, i) => {
+    if (on) {
+      light.classList.add('on');
+      light.classList.add('shimmer');
+      light.style.animationDelay = (i * 0.15) + 's';
+    } else {
+      light.classList.remove('on');
+      light.classList.remove('shimmer');
+    }
+  });
+}
+
+function startShow() {
+  if (words.length === 0) return;
+  const finalMessage = document.getElementById('finalInput').value.trim() || 'С Новым Годом!';
+  isStarted = true;
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('startBtn').textContent = '🎆 Магия запущена!';
+  sendMessage({type: 'start', finalMessage: finalMessage});
+  setTimeout(() => {
+    document.getElementById('startBtn').textContent = '🚀 ЗАПУСТИТЬ МАГИЮ';
+    document.getElementById('startBtn').disabled = false;
+    isStarted = false;
+  }, 10000);
+}
+
+function loadGuestAssets() {
+  const bg = localStorage.getItem('ny-bg-asset');
+  const tree = localStorage.getItem('ny-tree-asset');
+  
+  const roomBg = document.getElementById('roomBg');
+  const treeImg = document.getElementById('treeImage');
+  
+  if (bg) {
+    roomBg.style.backgroundImage = `url('${bg}')`;
+    roomBg.style.backgroundColor = 'transparent';
+  } else {
+    roomBg.style.backgroundImage = '';
+  }
+  
+  if (tree) {
+    treeImg.src = tree;
+  } else {
+    treeImg.src = DEFAULT_TREE_SVG;
+  }
+  treeImg.style.display = 'block';
+}
+
+function createGarland() {
+  const container = document.getElementById('garlandContainer');
+  container.innerHTML = '';
+  const colors = ['#ff0000', '#ffdd00', '#00ff00', '#00aaff', '#ff00ff', '#ff8800', '#ff69b4', '#00ffff'];
+  
+  const points = [];
+  for (let i = 0; i < 10; i++) {
+    const t = i / 9;
+    points.push({x: 130 + t * 140, y: 210 - Math.abs(t - 0.5) * 20});
+  }
+  for (let i = 0; i < 12; i++) {
+    const t = i / 11;
+    points.push({x: 110 + t * 180, y: 310 - Math.abs(t - 0.5) * 20});
+  }
+  for (let i = 0; i < 14; i++) {
+    const t = i / 13;
+    points.push({x: 90 + t * 220, y: 430 - Math.abs(t - 0.5) * 20});
+  }
+  for (let i = 0; i < 16; i++) {
+    const t = i / 15;
+    points.push({x: 70 + t * 260, y: 530 - Math.abs(t - 0.5) * 20});
+  }
+  
+  points.forEach((p, i) => {
+    const light = document.createElement('div');
+    light.className = 'garland-light';
+    const color = colors[i % colors.length];
+    light.style.background = color;
+    light.style.color = color;
+    light.style.left = (p.x / 400 * 100) + '%';
+    light.style.top = (p.y / 600 * 100) + '%';
+    container.appendChild(light);
+  });
+}
+
+function loadExistingWords() {
+  try {
+    const saved = localStorage.getItem('ny-words');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      parsed.forEach((w, i) => {
+        addBallToTree(w.word, i, w.color);
+      });
+      if (parsed.length > 0) document.getElementById('waitingMsg').classList.add('hidden');
+    }
+  } catch(e) {}
+}
+
+function addBallToTree(word, index, color) {
+  const container = document.getElementById('ballsContainer');
+  const pos = ballPositions[index];
+  if (!pos) return;
+  
+  const colorPair = color || ballColors[index % ballColors.length];
+  const ball = document.createElement('div');
+  ball.className = 'ball';
+  ball.dataset.index = index;
+  ball.style.background = `radial-gradient(circle at 30% 30%, ${colorPair[0]}, ${colorPair[1]})`;
+  ball.style.color = '#fff';
+  ball.style.left = `calc(${pos.x / 400 * 100}% - 27px)`;
+  ball.style.top = `calc(${pos.y / 600 * 100}% - 27px)`;
+  ball.textContent = word;
+  container.appendChild(ball);
+}
+
+function removeBallFromTree(index) {
+  const container = document.getElementById('ballsContainer');
+  const ball = container.querySelector(`[data-index="${index}"]`);
+  if (ball) ball.remove();
+}
+
+function resetGuestScreen() {
+  document.getElementById('ballsContainer').innerHTML = '';
+  document.getElementById('waitingMsg').classList.remove('hidden');
+  document.getElementById('finalMessage').classList.remove('show');
+  document.getElementById('treeWrapper').style.transform = '';
+  document.getElementById('treeWrapper').style.opacity = '1';
+  document.getElementById('explosionCanvas').classList.add('hidden');
+  setGarlandState(false);
+}
+
+function startAnimation(finalMessage) {
+  document.getElementById('waitingMsg').classList.add('hidden');
+  const wrapper = document.getElementById('treeWrapper');
+  const duration = 6000;
+  const startTime = performance.now();
+  
+  function animateSpin(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const speed = Math.pow(progress, 2) * 20;
+    const angle = (elapsed / 1000) * speed * 180;
+    const wobble = Math.sin(elapsed / 200) * (1 - progress) * 5;
+    wrapper.style.transform = `rotateY(${angle}deg) rotateZ(${wobble}deg)`;
+    
+    const lights = document.querySelectorAll('.garland-light');
+    lights.forEach(l => { l.style.transform = `scale(${1 + progress * 2})`; });
+    
+    if (progress < 1) requestAnimationFrame(animateSpin);
+    else triggerExplosion(finalMessage);
+  }
+  requestAnimationFrame(animateSpin);
+}
+
+function triggerExplosion(finalMessage) {
+  const canvas = document.getElementById('explosionCanvas');
+  canvas.classList.remove('hidden');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  
+  const wrapper = document.getElementById('treeWrapper');
+  wrapper.style.transition = 'opacity 0.3s';
+  wrapper.style.opacity = '0';
+  
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+  const particles = [];
+  const colors = ['#ff0000', '#ffd700', '#00ff00', '#00aaff', '#ff00ff', '#ff8800', '#ffffff', '#ff69b4'];
+  
+  for (let i = 0; i < 400; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 15 + 5;
+    particles.push({
+      x: centerX + (Math.random() - 0.5) * 100,
+      y: centerY + (Math.random() - 0.5) * 200,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 3,
+      size: Math.random() * 5 + 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 1, decay: Math.random() * 0.015 + 0.005, gravity: 0.15
+    });
+  }
+  
+  let flashAlpha = 1;
+  function animateExplosion() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (flashAlpha > 0) {
+      ctx.fillStyle = `rgba(255, 255, 200, ${flashAlpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      flashAlpha -= 0.05;
+    }
+    let alive = 0;
+    particles.forEach(p => {
+      if (p.life <= 0) return;
+      alive++;
+      p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.vx *= 0.99; p.life -= p.decay;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.shadowBlur = 15; ctx.shadowColor = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    if (alive > 0) requestAnimationFrame(animateExplosion);
+    else setTimeout(() => showFinalMessage(finalMessage), 300);
+  }
+  animateExplosion();
+}
+
+function showFinalMessage(text) {
+  document.getElementById('finalText').textContent = text;
+  document.getElementById('finalMessage').classList.add('show');
+  startFireworks();
+}
+
+let fireworksActive = false;
+function startFireworks() {
+  fireworksActive = true;
+  const canvas = document.getElementById('explosionCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  function launchFirework() {
+    if (!fireworksActive) return;
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height * 0.5 + 50;
+    const colors = ['#ff0000', '#ffd700', '#00ff00', '#00aaff', '#ff00ff', '#ff8800'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const particles = [];
+    for (let i = 0; i < 50; i++) {
+      const angle = (i / 50) * Math.PI * 2;
+      const speed = Math.random() * 4 + 2;
+      particles.push({x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, decay: 0.015});
+    }
+    function animate() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      let alive = 0;
+      particles.forEach(p => {
+        if (p.life <= 0) return;
+        alive++;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= p.decay;
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = color; ctx.shadowBlur = 10; ctx.shadowColor = color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      if (alive > 0) requestAnimationFrame(animate);
+    }
+    animate();
+    setTimeout(launchFirework, 800 + Math.random() * 1200);
+  }
+  launchFirework();
+}
+
+window.addEventListener('resize', () => {
+  const canvas = document.getElementById('explosionCanvas');
+  if (!canvas.classList.contains('hidden')) {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+});
+</script>
+</body>
+</html>
