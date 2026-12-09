@@ -3,987 +3,908 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎄 Ёлка Северного Сияния</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<!-- Firebase -->
+<title>🎄 Северное сияние — Ёлка желаний</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    background: #000; color: #fff;
-    overflow: hidden; height: 100vh; width: 100vw;
-  }
-  .sky { position: fixed; inset: 0; background: radial-gradient(ellipse at bottom, #1b2a4a 0%, #0a0e2a 50%, #000 100%); z-index: 0; }
-  .snowflake { position: fixed; color: #fff; font-size: 1em; top: -10%; animation: fall linear infinite; z-index: 1; pointer-events: none; opacity: 0.7; }
-  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
-  .hidden { display: none !important; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',Tahoma,sans-serif; background:#04060f; color:#fff; overflow:hidden; height:100vh; width:100vw; }
+.hidden { display:none !important; }
 
-  /* ===== ОПЕРАТОР ===== */
-  .operator-screen { position: fixed; inset: 0; z-index: 50; padding: 20px; overflow-y: auto; background: linear-gradient(135deg, #0d1b2a, #1a0f2e); }
-  .op-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-  .op-header h2 { color: #7de8c2; font-size: 2em; text-shadow: 0 0 20px rgba(77,232,194,0.5); }
-  .op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
-  @media (max-width: 900px) { .op-grid { grid-template-columns: 1fr; } }
-  .op-panel { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; backdrop-filter: blur(10px); }
-  .op-panel h3 { color: #7de8c2; margin-bottom: 15px; font-size: 1.3em; }
-  .input-row { display: flex; gap: 10px; margin-bottom: 15px; }
-  .op-input { flex: 1; padding: 15px; font-size: 1.1em; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; outline: none; transition: border-color 0.3s; }
-  .op-input:focus { border-color: #7de8c2; }
-  .op-input.big { font-size: 1.3em; padding: 20px; }
-  .btn { padding: 15px 30px; font-size: 1.1em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; color: #fff; }
-  .add-btn { background: linear-gradient(135deg, #11998e, #38ef7d); }
-  .add-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(56,239,125,0.4); }
-  .upload-btn { background: linear-gradient(135deg, #667eea, #764ba2); width: 100%; padding: 18px; font-size: 1.2em; margin-bottom: 12px; box-shadow: 0 5px 20px rgba(102,126,234,0.4); display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .upload-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102,126,234,0.6); }
-  .upload-btn.tree { background: linear-gradient(135deg, #11998e, #38ef7d); }
-  .upload-btn.loaded { background: linear-gradient(135deg, #38ef7d, #11998e) !important; box-shadow: 0 0 20px rgba(56,239,125,0.6); }
-  .upload-btn .status-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.4); display: inline-block; }
-  .upload-btn.loaded .status-dot { background: #fff; box-shadow: 0 0 10px #fff; }
-  .open-guest-btn { background: linear-gradient(135deg, #4facfe, #00f2fe); width: 100%; padding: 20px; font-size: 1.3em; margin-bottom: 15px; }
-  .garland-btn { background: linear-gradient(135deg, #fa709a, #fee140); width: 100%; padding: 20px; font-size: 1.3em; margin-bottom: 15px; }
-  .garland-btn.active { background: linear-gradient(135deg, #fee140, #fa709a); box-shadow: 0 0 30px rgba(254,225,64,0.8); animation: garlandPulse 1s infinite; }
-  @keyframes garlandPulse { 0%, 100% { box-shadow: 0 0 30px rgba(254,225,64,0.8); } 50% { box-shadow: 0 0 50px rgba(250,112,154,1); } }
+/* ===== ОПЕРАТОР ===== */
+.operator-screen { position:fixed; inset:0; z-index:50; padding:20px; overflow-y:auto; background:linear-gradient(160deg,#0b1026,#101a33 60%,#0b1026); }
+.op-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+.op-header h2 { color:#ffd700; font-size:2em; text-shadow:0 0 20px rgba(255,215,0,.5); }
+.counter { display:inline-block; padding:5px 15px; background:rgba(255,215,0,.15); border:1px solid #ffd700; border-radius:20px; color:#ffd700; font-weight:bold; font-size:.55em; margin-left:10px; vertical-align:middle; }
+.op-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:1400px; margin:0 auto; }
+@media (max-width:900px){ .op-grid { grid-template-columns:1fr; } }
+.panel { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:25px; backdrop-filter:blur(10px); }
+.panel h3 { color:#ffd700; margin-bottom:15px; font-size:1.25em; }
+.input-row { display:flex; gap:10px; margin-bottom:15px; }
+.op-input { flex:1; padding:14px; font-size:1.05em; background:rgba(0,0,0,.4); border:2px solid rgba(255,255,255,.2); border-radius:10px; color:#fff; outline:none; transition:border-color .3s; }
+.op-input:focus { border-color:#ffd700; }
+.op-input.big { font-size:1.25em; padding:18px; width:100%; }
+.btn { padding:14px 28px; font-size:1.05em; font-weight:bold; border:none; border-radius:10px; cursor:pointer; transition:all .3s; color:#fff; }
+.add-btn { background:linear-gradient(135deg,#11998e,#38ef7d); }
+.add-btn:hover { transform:translateY(-2px); box-shadow:0 5px 20px rgba(56,239,125,.4); }
+.upload-btn { background:linear-gradient(135deg,#667eea,#764ba2); width:100%; padding:16px; font-size:1.1em; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:10px; }
+.upload-btn:hover { transform:translateY(-2px); }
+.upload-btn.tree { background:linear-gradient(135deg,#11998e,#38ef7d); }
+.upload-btn.loaded { box-shadow:0 0 20px rgba(56,239,125,.6); }
+.upload-btn .status-dot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.4); display:inline-block; }
+.upload-btn.loaded .status-dot { background:#fff; box-shadow:0 0 10px #fff; }
+.open-guest-btn { background:linear-gradient(135deg,#4facfe,#00f2fe); width:100%; padding:18px; font-size:1.2em; margin-bottom:12px; }
+.garland-btn { background:linear-gradient(135deg,#fa709a,#fee140); width:100%; padding:18px; font-size:1.15em; margin-bottom:15px; }
+.garland-btn.active { background:linear-gradient(135deg,#fee140,#fa709a); box-shadow:0 0 30px rgba(254,225,64,.8); }
+.forget-btn { background:none; border:1px solid rgba(255,255,255,.3); color:#aaa; width:100%; padding:10px; margin-top:8px; border-radius:8px; font-size:.9em; cursor:pointer; }
+.forget-btn:hover { color:#fff; border-color:#fff; }
+.file-input { display:none; }
 
-  .firebase-setup { background: rgba(255,193,7,0.15); border: 2px solid #ffc107; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
-  .firebase-setup h3 { color: #ffc107; margin-bottom: 10px; }
-  .firebase-setup ol { margin-left: 20px; color: #fff; line-height: 1.8; }
-  .firebase-config-input { width: 100%; padding: 10px; margin-top: 10px; background: rgba(0,0,0,0.5); border: 1px solid #ffc107; border-radius: 8px; color: #fff; font-family: monospace; font-size: 0.85em; }
+.firebase-setup { background:rgba(255,193,7,.12); border:2px solid #ffc107; border-radius:15px; padding:20px; margin-bottom:20px; }
+.firebase-setup h3 { color:#ffc107; margin-bottom:10px; font-size:1.1em; }
+.firebase-setup ol { margin-left:20px; line-height:1.8; font-size:.92em; color:#ddd; }
+.firebase-setup code { background:rgba(0,0,0,.5); padding:2px 8px; border-radius:5px; font-family:monospace; color:#38ef7d; }
+.firebase-config-input { width:100%; padding:10px; margin-top:10px; background:rgba(0,0,0,.5); border:1px solid #ffc107; border-radius:8px; color:#fff; font-family:monospace; font-size:.85em; }
 
-  .moderation-panel { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; margin-top: 20px; }
-  .moderation-panel h3 { color: #7de8c2; margin-bottom: 15px; }
-  .auto-mod-toggle { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 10px; }
-  .toggle-switch { position: relative; width: 50px; height: 26px; }
-  .toggle-switch input { opacity: 0; width: 0; height: 0; }
-  .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: #555; border-radius: 26px; transition: 0.3s; }
-  .toggle-slider:before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
-  .toggle-switch input:checked + .toggle-slider { background: #38ef7d; }
-  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(24px); }
-  .pending-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
-  .pending-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(0,0,0,0.4); border-radius: 10px; border-left: 4px solid #feca57; animation: slideIn 0.3s ease; }
-  @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-  .pending-item .word-text { font-size: 1.1em; font-weight: bold; }
-  .pending-item .word-author { font-size: 0.85em; color: #aaa; }
-  .pending-item.bad-word { border-left-color: #ff4a4a; background: rgba(255,74,74,0.1); }
-  .pending-item.bad-word .word-text { color: #ff4a4a; }
-  .approve-btn { padding: 8px 15px; background: linear-gradient(135deg, #11998e, #38ef7d); border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
-  .reject-btn { padding: 8px 15px; background: linear-gradient(135deg, #ff4a4a, #cc0000); border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
-  .pending-empty { text-align: center; color: #888; padding: 20px; font-style: italic; }
-  .badge { display: inline-block; padding: 3px 10px; background: #ff4a4a; border-radius: 10px; font-size: 0.75em; margin-left: 10px; animation: pulse 1s infinite; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.moderation-panel { background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.1); border-radius:15px; padding:18px; margin-top:20px; }
+.moderation-panel h3 { font-size:1.05em; }
+.auto-mod-toggle { display:flex; align-items:center; gap:12px; margin-bottom:15px; padding:10px; background:rgba(0,0,0,.3); border-radius:10px; }
+.toggle-switch { position:relative; width:50px; height:26px; flex-shrink:0; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.toggle-slider { position:absolute; cursor:pointer; inset:0; background:#555; border-radius:26px; transition:.3s; }
+.toggle-slider:before { content:''; position:absolute; height:20px; width:20px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; }
+.toggle-switch input:checked + .toggle-slider { background:#38ef7d; }
+.toggle-switch input:checked + .toggle-slider:before { transform:translateX(24px); }
+.pending-list { display:flex; flex-direction:column; gap:10px; max-height:320px; overflow-y:auto; }
+.pending-item { display:flex; align-items:center; gap:10px; padding:12px; background:rgba(0,0,0,.4); border-radius:10px; border-left:4px solid #feca57; }
+.pending-item.bad-word { border-left-color:#ff4a4a; background:rgba(255,74,74,.12); }
+.pending-item.bad-word .word-text { color:#ff4a4a; }
+.word-text { flex:1; font-weight:bold; }
+.word-author { font-size:.82em; color:#aaa; }
+.approve-btn, .reject-btn { padding:8px 14px; border:none; border-radius:8px; color:#fff; cursor:pointer; font-weight:bold; }
+.approve-btn { background:linear-gradient(135deg,#11998e,#38ef7d); }
+.reject-btn { background:linear-gradient(135deg,#ff4a4a,#cc0000); }
+.pending-empty { text-align:center; color:#888; padding:16px; font-style:italic; }
+.badge { display:inline-block; padding:3px 10px; background:#ff4a4a; border-radius:10px; font-size:.75em; margin-left:8px; }
 
-  .words-list { display: flex; flex-wrap: wrap; gap: 10px; min-height: 100px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px; max-height: 300px; overflow-y: auto; }
-  .word-chip { padding: 10px 18px; border-radius: 25px; color: #fff; font-weight: bold; display: flex; align-items: center; gap: 10px; animation: popIn 0.4s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-  @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  .word-chip .remove { cursor: pointer; background: rgba(0,0,0,0.3); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .start-btn { width: 100%; padding: 30px; font-size: 2em; background: linear-gradient(135deg, #f093fb, #f5576c); margin-top: 20px; }
-  .start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .reset-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #434343, #000); margin-top: 10px; }
-  .status { margin-top: 15px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 10px; text-align: center; color: #aac; }
-  .status.connected { color: #38ef7d; border: 1px solid #38ef7d; }
-  .status.error { color: #ff4a4a; border: 1px solid #ff4a4a; }
-  .hint { font-size: 0.85em; color: #888; margin-top: 10px; font-style: italic; }
-  .file-input { display: none; }
+.words-list { display:flex; flex-wrap:wrap; gap:10px; min-height:80px; padding:15px; background:rgba(0,0,0,.3); border-radius:10px; max-height:240px; overflow-y:auto; }
+.word-chip { padding:9px 16px; border-radius:25px; color:#fff; font-weight:bold; display:flex; align-items:center; gap:10px; box-shadow:0 4px 15px rgba(0,0,0,.3); }
+.word-chip .remove { cursor:pointer; background:rgba(0,0,0,.3); width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.word-chip .who { font-size:.72em; opacity:.8; font-weight:normal; }
+.start-btn { width:100%; padding:28px; font-size:1.9em; background:linear-gradient(135deg,#f093fb,#f5576c); margin-top:20px; }
+.start-btn:disabled { opacity:.45; cursor:not-allowed; }
+.reset-btn { width:100%; padding:14px; background:linear-gradient(135deg,#434343,#000); margin-top:10px; }
+.status { margin-top:15px; padding:12px; background:rgba(0,0,0,.3); border-radius:10px; text-align:center; color:#aac; }
+.status.connected { color:#38ef7d; border:1px solid #38ef7d; }
+.status.waiting { color:#feca57; border:1px solid #feca57; }
+.hint { font-size:.85em; color:#888; margin-top:10px; font-style:italic; }
 
-  /* ===== ГОСТЬ ===== */
-  .guest-screen { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
-  #scene { position: fixed; inset: 0; display: block; }
-  .waiting-msg { position: fixed; bottom: 5%; left: 50%; transform: translateX(-50%); color: #7de8c2; font-size: 1.3em; text-align: center; animation: pulse 2s infinite; z-index: 5; white-space: nowrap; }
-  .qr-overlay { position: fixed; top: 20px; right: 20px; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 15px; border: 2px solid #7de8c2; z-index: 20; text-align: center; }
-  .qr-overlay h4 { color: #7de8c2; margin-bottom: 10px; font-size: 0.95em; }
-  .qr-overlay p { color: #ccc; font-size: 0.8em; margin-top: 8px; }
-  #qrcode { background: white; padding: 10px; border-radius: 8px; display: inline-block; }
+/* ===== ЭКРАН ЗРИТЕЛЕЙ ===== */
+.guest-screen { position:fixed; inset:0; z-index:40; }
+#sceneCanvas { position:absolute; inset:0; width:100%; height:100%; }
+#fxCanvas { position:fixed; inset:0; z-index:200; pointer-events:none; }
+.waiting-msg { position:absolute; bottom:5%; left:50%; transform:translateX(-50%); color:#ffd700; font-size:1.3em; text-align:center; animation:softPulse 2s infinite; z-index:5; text-shadow:0 0 15px rgba(255,215,0,.6); }
+@keyframes softPulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+.qr-overlay { position:absolute; top:20px; right:20px; background:rgba(0,0,10,.65); padding:14px; border-radius:15px; border:2px solid #ffd700; z-index:20; text-align:center; backdrop-filter:blur(6px); }
+.qr-overlay h4 { color:#ffd700; margin-bottom:8px; font-size:.95em; }
+.qr-overlay p { color:#ccc; font-size:.8em; margin-top:6px; }
+#qrcode { background:#fff; padding:8px; border-radius:8px; display:inline-block; }
+.final-message { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:300; padding:40px; opacity:0; pointer-events:none; transition:opacity 1s; }
+.final-message.show { opacity:1; }
+.final-text { font-size:6vw; font-weight:900; text-align:center; color:#fff; line-height:1.2; max-width:90vw; }
+.final-text span { display:inline-block; opacity:0; transform:translateY(20px) scale(.6); animation:letterIn .5s forwards; text-shadow:0 0 20px #7dffb0,0 0 40px #38d9ff,0 0 80px #7a5cff; }
+@keyframes letterIn { to { opacity:1; transform:translateY(0) scale(1); } }
 
-  /* ===== МОБИЛЬНАЯ ===== */
-  .mobile-screen { position: fixed; inset: 0; z-index: 100; background: linear-gradient(135deg, #1a0033 0%, #0d001a 100%); overflow-y: auto; padding: 20px; }
-  .mobile-container { max-width: 500px; margin: 0 auto; padding: 20px 0; }
-  .mobile-header { text-align: center; margin-bottom: 30px; }
-  .mobile-header h1 { font-size: 2em; color: #7de8c2; text-shadow: 0 0 20px rgba(77,232,194,0.5); margin-bottom: 10px; }
-  .mobile-header p { color: #aaa; font-size: 1.1em; }
-  .mobile-form { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; margin-bottom: 20px; }
-  .mobile-form label { display: block; color: #7de8c2; margin-bottom: 10px; font-weight: bold; }
-  .mobile-input { width: 100%; padding: 15px; font-size: 1.1em; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; outline: none; margin-bottom: 15px; }
-  .mobile-input:focus { border-color: #7de8c2; }
-  .mobile-submit { width: 100%; padding: 18px; font-size: 1.2em; font-weight: bold; background: linear-gradient(135deg, #f093fb, #f5576c); border: none; border-radius: 12px; color: white; cursor: pointer; }
-  .mobile-message { padding: 15px; border-radius: 10px; text-align: center; margin-top: 15px; font-weight: bold; }
-  .mobile-message.success { background: rgba(56,239,125,0.2); color: #38ef7d; border: 1px solid #38ef7d; }
-  .mobile-message.error { background: rgba(255,74,74,0.2); color: #ff4a4a; border: 1px solid #ff4a4a; }
-  .mobile-message.waiting { background: rgba(254,202,87,0.2); color: #feca57; border: 1px solid #feca57; }
-  .mobile-rules { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 20px; }
-  .mobile-rules h3 { color: #7de8c2; margin-bottom: 10px; }
-  .mobile-rules ul { list-style: none; color: #aaa; }
-  .mobile-rules li { padding: 5px 0 5px 25px; position: relative; }
-  .mobile-rules li:before { content: '✨'; position: absolute; left: 0; }
-
-  .final-message { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 300; padding: 40px; opacity: 0; pointer-events: none; transition: opacity 1s; }
-  .final-message.show { opacity: 1; }
-  .final-text { font-size: 6vw; font-weight: 900; text-align: center; color: #fff; text-shadow: 0 0 20px #7de8c2, 0 0 40px #7b6cff, 0 0 80px #ff6bd6; animation: glowPulse 2s infinite; line-height: 1.2; max-width: 90vw; }
-  @keyframes glowPulse { 0%, 100% { text-shadow: 0 0 20px #7de8c2, 0 0 40px #7b6cff, 0 0 80px #ff6bd6; transform: scale(1); } 50% { text-shadow: 0 0 30px #7de8c2, 0 0 60px #7b6cff, 0 0 120px #ff6bd6; transform: scale(1.03); } }
+/* ===== ЭКРАН ГОСТЯ ===== */
+.mobile-screen { position:fixed; inset:0; z-index:60; overflow-y:auto; background:linear-gradient(180deg,#061024 0%,#0c1e3e 45%,#0a1430 100%); }
+.mobile-aurora { position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+   radial-gradient(ellipse 60% 30% at 30% 12%, rgba(0,255,170,.18), transparent 70%),
+   radial-gradient(ellipse 55% 25% at 70% 22%, rgba(120,80,255,.16), transparent 70%),
+   radial-gradient(ellipse 70% 30% at 50% 30%, rgba(0,200,255,.12), transparent 70%);
+  animation:auroraDrift 14s ease-in-out infinite alternate; }
+@keyframes auroraDrift { from { transform:translateX(-4%) scale(1.05); } to { transform:translateX(4%) scale(1.1); } }
+.mobile-stars { position:fixed; inset:0; z-index:0; pointer-events:none; background-image:radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent), radial-gradient(1px 1px at 85% 60%, #fff, transparent), radial-gradient(1px 1px at 10% 75%, #fff, transparent); }
+.mobile-snow { position:fixed; top:-5%; z-index:1; pointer-events:none; color:#fff; opacity:.75; animation:snowFall linear infinite; }
+@keyframes snowFall { 0% { transform:translateY(0) rotate(0); } 100% { transform:translateY(110vh) rotate(320deg); } }
+.mobile-container { position:relative; z-index:2; max-width:480px; margin:0 auto; padding:28px 18px 40px; }
+.mobile-header { text-align:center; margin-bottom:10px; }
+.mobile-tree-emoji { font-size:4.2em; filter:drop-shadow(0 0 25px rgba(60,255,140,.55)); display:inline-block; animation:treeGlow 3s ease-in-out infinite; }
+@keyframes treeGlow { 0%,100% { filter:drop-shadow(0 0 15px rgba(60,255,140,.4)); } 50% { filter:drop-shadow(0 0 35px rgba(60,255,140,.8)); } }
+.mobile-header h1 { font-size:1.7em; color:#7dffb0; text-shadow:0 0 25px rgba(0,255,170,.5); margin:12px 0 6px; }
+.mobile-header p { color:#9fb4d8; font-size:1.02em; }
+.mobile-card { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:22px; padding:22px; margin:22px 0; backdrop-filter:blur(12px); }
+.mobile-card label { display:block; color:#7dffb0; margin:0 0 8px; font-weight:bold; font-size:.95em; }
+.mobile-input { width:100%; padding:14px; font-size:1.05em; background:rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.2); border-radius:12px; color:#fff; outline:none; margin-bottom:16px; transition:border-color .3s; }
+.mobile-input:focus { border-color:#7dffb0; }
+.mobile-submit { width:100%; padding:16px; font-size:1.15em; font-weight:bold; background:linear-gradient(135deg,#11998e,#38ef7d); border:none; border-radius:14px; color:#fff; cursor:pointer; transition:transform .2s; }
+.mobile-submit:active { transform:scale(.97); }
+.mobile-submit:disabled { opacity:.5; cursor:not-allowed; }
+.mobile-message { padding:14px; border-radius:12px; text-align:center; margin-top:14px; font-weight:bold; }
+.mobile-message.success { background:rgba(56,239,125,.15); color:#38ef7d; border:1px solid #38ef7d; }
+.mobile-message.error { background:rgba(255,74,74,.15); color:#ff6b6b; border:1px solid #ff6b6b; }
+.mobile-message.waiting { background:rgba(254,202,87,.15); color:#feca57; border:1px solid #feca57; }
+.watch-btn { display:block; text-align:center; width:100%; padding:15px; font-size:1.05em; font-weight:bold; color:#0a1430; background:linear-gradient(135deg,#7dffb0,#38d9ff); border:none; border-radius:14px; text-decoration:none; margin-bottom:22px; }
+.live-panel { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:18px; }
+.live-panel h3 { color:#7dffb0; font-size:1em; margin-bottom:12px; }
+.live-chips { display:flex; flex-wrap:wrap; gap:8px; max-height:180px; overflow-y:auto; }
+.live-chip { padding:7px 14px; border-radius:20px; font-size:.85em; font-weight:bold; color:#fff; }
+.live-empty { color:#6a7fa5; font-style:italic; font-size:.9em; }
+.mobile-rules { margin-top:18px; color:#9fb4d8; font-size:.85em; line-height:1.7; background:rgba(0,0,0,.25); border-radius:14px; padding:14px 18px; }
+.mobile-status-line { text-align:center; color:#feca57; font-size:.9em; margin-bottom:14px; }
 </style>
 </head>
 <body>
 
-<div class="sky"></div>
-
-<!-- ===== ОПЕРАТОР ===== -->
-<div class="operator-screen hidden" id="operatorScreen">
+<!-- ================= ПУЛЬТ ОПЕРАТОРА ================= -->
+<div class="operator-screen" id="operatorScreen">
   <div class="op-header">
-    <h2>🎛️ Пульт: Северное Сияние <span class="badge hidden" id="wordCounterBadge"></span></h2>
+    <h2>🎛️ Пульт оператора <span class="counter" id="wordCounter">0 игрушек</span></h2>
   </div>
 
   <div class="op-grid">
-    <div class="op-panel">
-      <h3>🎄 Слова на ёлке</h3>
+    <div class="panel">
+      <h3>🎄 Слова на ёлку</h3>
       <div class="input-row">
-        <input type="text" class="op-input" id="wordInput" placeholder="Введите слово..." maxlength="20">
-        <button class="btn add-btn" onclick="addWord()">➕ Добавить</button>
+        <input type="text" class="op-input" id="wordInput" placeholder="Введите слово или пожелание..." maxlength="40">
+        <button class="btn add-btn" onclick="addOperatorWord()">➕ Добавить</button>
       </div>
-      <div class="words-list" id="wordsList">
-        <div style="color:#666; margin:auto; text-align:center;">Пока нет слов. Добавьте первое!</div>
-      </div>
-      <p class="hint">Слова оператора попадают на ёлку сразу, без модерации. Максимум 40.</p>
+      <p class="hint">Слова оператора попадают на ёлку сразу, без модерации</p>
+      <div class="words-list" id="wordsList"></div>
 
       <div class="moderation-panel">
-        <h3>📥 Входящие фразы <span class="badge hidden" id="pendingBadge">0</span></h3>
+        <h3>📥 Входящие от гостей <span class="badge hidden" id="pendingBadge">0</span></h3>
         <div class="auto-mod-toggle">
           <label class="toggle-switch">
-            <input type="checkbox" id="autoModToggle" checked onchange="toggleAutoMod()">
+            <input type="checkbox" id="autoModToggle" checked onchange="autoMod=this.checked;">
             <span class="toggle-slider"></span>
           </label>
-          <label for="autoModToggle">
-            <strong>Автомодерация</strong><br>
-            <small style="color:#888;">Чистые фразы проходят сразу, подозрительные — на проверку</small>
-          </label>
+          <label for="autoModToggle"><strong>Автомодерация</strong><br><small style="color:#888;">Чистые фразы гостей проходят сразу</small></label>
         </div>
-        <div class="pending-list" id="pendingList">
-          <div class="pending-empty">Ожидание фраз от гостей...</div>
-        </div>
+        <div class="pending-list" id="pendingList"><div class="pending-empty">Ожидание фраз от гостей...</div></div>
       </div>
     </div>
 
-    <div class="op-panel">
+    <div class="panel">
       <div class="firebase-setup" id="firebaseSetup">
         <h3>⚙️ Настройка Firebase</h3>
         <ol>
-          <li>Зайдите на <a href="https://firebase.google.com" target="_blank" style="color:#7de8c2;">firebase.google.com</a></li>
-          <li>Создайте проект → Realtime Database → Start in test mode</li>
+          <li>Зайдите на <a href="https://firebase.google.com" target="_blank" style="color:#ffd700;">firebase.google.com</a></li>
+          <li>Создайте проект → Realtime Database → test mode</li>
           <li>Project settings → Your apps → Web app → скопируйте конфиг</li>
-          <li>Вставьте конфиг ниже (в двойных кавычках, без «;») и нажмите «Подключить»</li>
+          <li>Вставьте конфиг ниже и нажмите «Подключить»</li>
         </ol>
         <textarea class="firebase-config-input" id="firebaseConfigInput" rows="8" placeholder='{
   "apiKey": "...",
   "authDomain": "...",
-  "databaseURL": "https://ВАШ-ПРОЕКТ-default-rtdb.firebaseio.com",
+  "databaseURL": "https://ВАШ-ПРОЕКТ-default-rtdb.europe-west1.firebasedatabase.app",
   "projectId": "...",
   "storageBucket": "...",
   "messagingSenderId": "...",
   "appId": "..."
 }'></textarea>
         <button class="btn add-btn" style="width:100%; margin-top:10px;" onclick="saveFirebaseConfig()">🔗 Подключить Firebase</button>
-        <p class="hint" style="margin-top:10px;">Конфиг хранится в этом браузере. <a href="#" onclick="forgetConfig(); return false;" style="color:#ff8a80;">Забыть конфиг</a></p>
+        <button class="forget-btn" onclick="forgetConfig()">Забыть конфиг на этом устройстве</button>
       </div>
 
-      <h3>🖼️ Оформление (необязательно)</h3>
+      <h3>🖼️ Оформление</h3>
       <button class="btn upload-btn" id="bgUploadBtn" onclick="document.getElementById('bgFileInput').click()">
         <span class="status-dot"></span>🏠 Загрузить фон
       </button>
-      <input type="file" id="bgFileInput" class="file-input" accept="image/*" onchange="handleBgUpload(event)">
+      <input type="file" id="bgFileInput" class="file-input" accept="image/*" onchange="handleUpload(event,'bg')">
       <button class="btn upload-btn tree" id="treeUploadBtn" onclick="document.getElementById('treeFileInput').click()">
         <span class="status-dot"></span>🎄 Загрузить ёлку
       </button>
-      <input type="file" id="treeFileInput" class="file-input" accept="image/*" onchange="handleTreeUpload(event)">
-      <p class="hint">Если не загружать — фон и ёлка будут нарисованы кодом. До 8 МБ.</p>
+      <input type="file" id="treeFileInput" class="file-input" accept="image/*" onchange="handleUpload(event,'tree')">
 
       <button class="btn open-guest-btn" onclick="openGuestScreen()">🖥️ Открыть экран зрителей</button>
       <button class="btn garland-btn" id="garlandBtn" onclick="toggleGarland()">💡 Включить гирлянду</button>
 
-      <h3 style="margin-top: 20px;">✨ Финальная надпись</h3>
-      <input type="text" class="op-input big" id="finalInput" placeholder="С Новым Годом!" maxlength="100">
+      <h3 style="margin-top:20px;">✨ Финальная надпись</h3>
+      <input type="text" class="op-input big" id="finalInput" placeholder="С Новым Годом!" maxlength="60">
 
       <button class="btn start-btn" id="startBtn" onclick="startShow()" disabled>🚀 ЗАПУСТИТЬ МАГИЮ</button>
       <button class="btn reset-btn" onclick="resetAll()">🔄 Сбросить всё</button>
 
-      <div class="status" id="status">⏳ Подключите Firebase для работы</div>
+      <div class="status waiting" id="status">⏳ Подключите Firebase для работы</div>
     </div>
   </div>
 </div>
 
-<!-- ===== ЭКРАН ЗРИТЕЛЕЙ ===== -->
+<!-- ================= ЭКРАН ЗРИТЕЛЕЙ ================= -->
 <div class="guest-screen hidden" id="guestScreen">
-  <canvas id="scene"></canvas>
+  <canvas id="sceneCanvas"></canvas>
   <div class="waiting-msg" id="waitingMsg">✨ Ожидание слов... ✨</div>
-  <div class="qr-overlay">
+  <div class="qr-overlay" id="qrOverlay">
     <h4>📱 Отсканируй QR</h4>
     <div id="qrcode"></div>
-    <p>чтобы добавить слово!</p>
+    <p>и добавь своё слово!</p>
   </div>
 </div>
+<canvas id="fxCanvas" class="hidden"></canvas>
+<div class="final-message" id="finalMessage"><div class="final-text" id="finalText"></div></div>
 
-<!-- ===== МОБИЛЬНАЯ СТРАНИЦА ГОСТЯ ===== -->
+<!-- ================= ЭКРАН ГОСТЯ (отправка слов) ================= -->
 <div class="mobile-screen hidden" id="mobileScreen">
+  <div class="mobile-aurora"></div>
+  <div class="mobile-stars"></div>
   <div class="mobile-container">
     <div class="mobile-header">
-      <h1>🎄 Добавь своё слово!</h1>
-      <p>Твоя фраза появится на ёлке северного сияния</p>
+      <div class="mobile-tree-emoji">🎄</div>
+      <h1>Добавь своё слово на ёлку!</h1>
+      <p>Твоё пожелание станет игрушкой на новогодней ёлке</p>
     </div>
-    <div class="mobile-form">
+
+    <div class="mobile-status-line hidden" id="mobileConnStatus">⏳ Подключаемся к ёлке...</div>
+
+    <div class="mobile-card">
       <label for="guestName">Твоё имя (необязательно)</label>
       <input type="text" class="mobile-input" id="guestName" placeholder="Как тебя зовут?" maxlength="20">
       <label for="guestWord">Твоё слово или пожелание</label>
-      <input type="text" class="mobile-input" id="guestWord" placeholder="Например: Счастья!" maxlength="20">
-      <button class="mobile-submit" id="submitBtn" onclick="submitGuestWord()">🎁 Отправить на ёлку</button>
+      <input type="text" class="mobile-input" id="guestWord" placeholder="Например: Счастья!" maxlength="40">
+      <button class="mobile-submit" id="submitBtn" onclick="submitGuestWord()">🎁 Повесить на ёлку</button>
       <div class="mobile-message hidden" id="mobileMessage"></div>
     </div>
+
+    <a class="watch-btn" id="watchBtn" href="#guest">🎄 Смотреть ёлку</a>
+
+    <div class="live-panel">
+      <h3>✨ Уже висит на ёлке (<span id="liveCount">0</span>)</h3>
+      <div class="live-chips" id="liveChips"><div class="live-empty">Пока пусто — стань первым!</div></div>
+    </div>
+
     <div class="mobile-rules">
-      <h3>📋 Правила</h3>
-      <ul>
-        <li>Максимум 20 символов</li>
-        <li>Только позитивные слова</li>
-        <li>Все фразы проходят модерацию</li>
-      </ul>
+      <b>📋 Правила:</b> до 40 символов • только добрые и позитивные слова • все фразы гостей проходят проверку, плохие не попадут на ёлку.
     </div>
   </div>
 </div>
 
-<div class="final-message" id="finalMessage">
-  <div class="final-text" id="finalText"></div>
-</div>
-
 <script>
+'use strict';
 // ===== СОСТОЯНИЕ =====
-let firebaseConfig = null;
-let db = null;
-let words = [];
-let pendingWords = [];
-let garlandOn = false;
-let autoModEnabled = true;
-let pendingFinalText = 'С Новым Годом!';
+let firebaseConfig = null, db = null, connected = false;
+let words = [], pending = [];
+let autoMod = true, garlandOn = false;
+let assets = { bg:null, tree:null };
+let bgImg = null, treeImg = null;
+let mode = 'operator';
+let myMobileId = null;
 
-const MAX_BALLS = 40;
-const PALETTE = ['#ff1744','#ffd700','#00e5ff','#e040fb','#69f0ae','#ff4081','#448aff','#ff6e40','#ea80fc','#b2ff59','#ffab40','#18ffff'];
-const badWords = ['мат','блядь','блять','хуй','хуйня','пизда','пиздец','ебать','ебал','сука','сучка','говно','дерьмо','мудак','пидор','fuck','shit','bitch','дурак','идиот','тупой','урод'];
+const BAD_WORDS = ['мат','блядь','блять','хуй','хуйня','пизда','пиздец','ебать','ебал','ёб','сука','сучка','говно','дерьмо','мудак','мудила','пидор','пидар','гандон','fuck','shit','bitch','asshole','дурак','идиот','тупой','урод','сдохни','умри','убей'];
 
-const hash = window.location.hash;
-let currentMode = hash === '#guest' ? 'guest' : hash === '#mobile' ? 'mobile' : 'operator';
+const PALETTE = [
+  ['#ff1744','#8e0e2e'],['#ffd700','#b37400'],['#00e5ff','#00688b'],['#e040fb','#6a1b9a'],
+  ['#69f0ae','#1b5e20'],['#ff4081','#a01346'],['#448aff','#0d3a8c'],['#ff6e40','#a83a10'],
+  ['#ea80fc','#7b1fa2'],['#b2ff59','#33691e'],['#ffab40','#b45309'],['#18ffff','#00566b'],
+  ['#ff8a80','#b71c1c'],['#ccff90','#33691e']
+];
 
+function esc(s){ const d=document.createElement('div'); d.textContent=String(s==null?'':s); return d.innerHTML; }
+function wordColor(word){ let h=0; for(let i=0;i<word.length;i++) h=(h*31+word.charCodeAt(i))>>>0; return PALETTE[h%PALETTE.length]; }
+function containsBadWord(text){ const lower=(' '+text.toLowerCase()+' '); return BAD_WORDS.some(b=>lower.includes(b)); }
+
+// ===== КОНФИГ FIREBASE =====
 try {
-  const saved = localStorage.getItem('ny-firebase-config');
+  const saved = localStorage.getItem('alisa-fb-config');
   if (saved) firebaseConfig = JSON.parse(saved);
-} catch(e) {}
+} catch(e){}
 
-function colorFor(word) {
-  let h = 0;
-  for (let i = 0; i < word.length; i++) h = (h * 31 + word.charCodeAt(i)) >>> 0;
-  return PALETTE[h % PALETTE.length];
-}
-
-function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
-}
-
-function setStatus(text, cls) {
-  const el = document.getElementById('status');
-  if (!el) return;
-  el.textContent = text;
-  el.className = 'status' + (cls ? ' ' + cls : '');
-}
-
-// ===== FIREBASE =====
-function initFirebase() {
-  if (!firebaseConfig) return;
-  try {
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.database();
-    if (currentMode === 'operator') {
-      setStatus('✅ Firebase подключён', 'connected');
-      document.getElementById('firebaseSetup').style.display = 'none';
-    }
-    setupFirebaseListeners();
-  } catch(e) {
-    console.error('Firebase error:', e);
-    if (currentMode === 'operator') setStatus('❌ Ошибка подключения Firebase', 'error');
-  }
-}
-
-function saveFirebaseConfig() {
+function saveFirebaseConfig(){
   const input = document.getElementById('firebaseConfigInput').value.trim();
   if (!input) { alert('Вставьте конфиг Firebase!'); return; }
   try {
     firebaseConfig = JSON.parse(input);
-    if (!firebaseConfig.databaseURL) {
-      alert('В конфиге нет databaseURL — добавьте его из Realtime Database.');
-      return;
-    }
-    localStorage.setItem('ny-firebase-config', input);
+    if (!firebaseConfig.databaseURL) throw new Error('нет databaseURL');
+    localStorage.setItem('alisa-fb-config', input);
     initFirebase();
-  } catch(e) {
-    alert('❌ Ошибка в формате JSON. Проверьте двойные кавычки и отсутствие «;».');
+  } catch(e){ alert('❌ Ошибка в формате JSON: ' + e.message); }
+}
+function forgetConfig(){ localStorage.removeItem('alisa-fb-config'); location.reload(); }
+
+function initFirebase(){
+  if (!firebaseConfig) return;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    connected = true;
+    if (document.getElementById('status')) {
+      document.getElementById('status').textContent = '✅ Firebase подключён';
+      document.getElementById('status').className = 'status connected';
+    }
+    const fs = document.getElementById('firebaseSetup');
+    if (fs) fs.style.display = 'none';
+    const mcs = document.getElementById('mobileConnStatus');
+    if (mcs) mcs.classList.add('hidden');
+    setupFirebaseListeners();
+  } catch(e){
+    console.error('Firebase error:', e);
+    if (document.getElementById('status')) {
+      document.getElementById('status').textContent = '❌ Ошибка подключения Firebase';
+      document.getElementById('status').className = 'status';
+    }
+    const mcs = document.getElementById('mobileConnStatus');
+    if (mcs) { mcs.textContent = '❌ Не удалось подключиться к ёлке. Проверьте конфиг.'; mcs.classList.remove('hidden'); }
   }
 }
 
-function forgetConfig() {
-  localStorage.removeItem('ny-firebase-config');
-  location.reload();
+// ===== РЕЖИМЫ =====
+const hash = window.location.hash;
+if (hash === '#guest') {
+  mode = 'guest';
+  document.getElementById('operatorScreen').classList.add('hidden');
+  document.getElementById('guestScreen').classList.remove('hidden');
+  initGuest();
+} else if (hash === '#mobile') {
+  mode = 'mobile';
+  document.getElementById('operatorScreen').classList.add('hidden');
+  initMobile();
+} else {
+  initOperator();
 }
+if (firebaseConfig) initFirebase();
 
-function setupFirebaseListeners() {
+// ===== СЛУШАТЕЛИ FIREBASE =====
+function setupFirebaseListeners(){
   if (!db) return;
+  db.ref('words').on('value', snap => {
+    const data = snap.val() || {};
+    words = Object.entries(data).map(([key,v])=>({key, ...v, color: v.color || wordColor(v.word)}))
+             .sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+    if (mode === 'guest') rebuildBalls();
+    if (mode === 'operator') renderOperatorWords();
+    if (mode === 'mobile') renderLiveChips();
+  }, e=>console.error('words:', e.message));
 
-  db.ref('words').on('value', (snapshot) => {
-    const data = snapshot.val() || {};
-    words = Object.entries(data).map(([k, v]) => Object.assign({ key: k }, v))
-      .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-    if (currentMode === 'guest') {
-      rebuildBalls();
-    } else if (currentMode === 'operator') {
-      renderWordsList();
-      const badge = document.getElementById('wordCounterBadge');
-      badge.textContent = words.length + ' слов';
-      badge.classList.toggle('hidden', words.length === 0);
-      document.getElementById('startBtn').disabled = words.length === 0;
+  db.ref('pending').on('value', snap => {
+    const data = snap.val() || {};
+    pending = Object.entries(data).map(([key,v])=>({key, ...v})).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+    if (mode === 'operator') renderPendingList();
+  }, e=>console.error('pending:', e.message));
+
+  db.ref('commands').on('value', snap => {
+    const data = snap.val() || {};
+    if (mode !== 'guest') return;
+    if (data.garland !== undefined && data.garland !== garlandOn) garlandOn = !!data.garland;
+    if (data.start) {
+      db.ref('commands/start').set(false).catch(()=>{});
+      beginShow(data.finalMessage || 'С Новым Годом!');
     }
-  }, (e) => console.error('Слушатель words:', e.message));
-
-  db.ref('pending').on('value', (snapshot) => {
-    const data = snapshot.val() || {};
-    pendingWords = Object.entries(data).map(([k, v]) => Object.assign({ key: k }, v))
-      .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-    if (currentMode === 'operator') renderPendingList();
-  }, (e) => console.error('Слушатель pending:', e.message));
-
-  db.ref('commands').on('value', (snapshot) => {
-    const d = snapshot.val() || {};
-    if (currentMode === 'guest') {
-      if (d.garland !== undefined) garlandOn = d.garland;
-      if (d.start) { startSpin(d.finalMessage || 'С Новым Годом!'); db.ref('commands/start').set(false); }
-      if (d.reset) { resetGuest(); db.ref('commands/reset').set(false); }
-    } else if (currentMode === 'operator') {
-      if (d.garland !== undefined && d.garland !== garlandOn) { garlandOn = d.garland; updateGarlandBtn(); }
+    if (data.reset) {
+      db.ref('commands/reset').set(false).catch(()=>{});
+      resetGuestView();
     }
-  }, (e) => console.error('Слушатель commands:', e.message));
+  }, e=>console.error('commands:', e.message));
 
-  db.ref('assets').on('value', (snapshot) => {
-    const d = snapshot.val() || {};
-    if (currentMode === 'guest') {
-      if (d.bg && (!bgImg || bgImg.src !== d.bg)) { bgImg = new Image(); bgImg.src = d.bg; }
-      if (d.tree && (!treeImg || treeImg.src !== d.tree)) { treeImg = new Image(); treeImg.src = d.tree; }
-    } else if (currentMode === 'operator') {
-      updateUploadButtonState('bgUploadBtn', !!d.bg);
-      updateUploadButtonState('treeUploadBtn', !!d.tree);
+  db.ref('assets').on('value', snap => {
+    assets = snap.val() || {};
+    if (assets.bg) { bgImg = new Image(); bgImg.src = assets.bg; }
+    else bgImg = null;
+    if (assets.tree) { treeImg = new Image(); treeImg.src = assets.tree; }
+    else treeImg = null;
+    if (mode === 'operator') {
+      updateUploadBtn('bgUploadBtn', !!assets.bg);
+      updateUploadBtn('treeUploadBtn', !!assets.tree);
     }
-  }, (e) => console.error('Слушатель assets:', e.message));
+  }, e=>console.error('assets:', e.message));
 
-  if (currentMode === 'mobile') {
-    db.ref('mobileResponses').on('child_added', (snapshot) => {
-      const data = snapshot.val() || {};
-      if (data.type === 'approved') showMobileMessage('✅ Твоё слово одобрено и добавлено на ёлку!', 'success');
-      else if (data.type === 'rejected') showMobileMessage('❌ Слово не прошло модерацию.', 'error');
-      else if (data.type === 'pending') showMobileMessage('⏳ Слово отправлено на модерацию. Жди!', 'waiting');
-    });
+  if (mode === 'mobile') {
+    db.ref('mobileResponses').limitToLast(20).on('child_added', snap => {
+      const r = snap.val();
+      if (!r || r.mobileId !== myMobileId) return;
+      if (r.type === 'approved') showMobileMessage('✅ Твоё слово уже на ёлке!', 'success');
+      else if (r.type === 'rejected') showMobileMessage('❌ Увы, это слово не прошло проверку.', 'error');
+    }, e=>console.error('responses:', e.message));
   }
 }
 
-// ===== ЗАПИСИ =====
-function pushWord(word, author) {
-  if (!db) { alert('Сначала подключите Firebase!'); return; }
-  if (words.length >= MAX_BALLS) { alert('Максимум ' + MAX_BALLS + ' слов на ёлке!'); return; }
-  const maxIndex = words.reduce((m, w) => Math.max(m, w.index || 0), -1);
-  db.ref('words').push({
-    word: word,
-    index: maxIndex + 1,
-    color: colorFor(word),
-    author: author || '',
-    timestamp: Date.now()
-  });
+// ===== ОПЕРАТОР =====
+function initOperator(){
+  document.getElementById('wordInput').addEventListener('keypress', e=>{ if(e.key==='Enter') addOperatorWord(); });
+  document.getElementById('finalInput').addEventListener('keypress', e=>{ if(e.key==='Enter') startShow(); });
 }
-
-function addWord() {
-  const input = document.getElementById('wordInput');
-  const word = input.value.trim();
-  if (!word) return;
-  pushWord(word, 'Оператор');
-  input.value = '';
-  input.focus();
-}
-
-function removeWord(key) {
-  if (db) db.ref('words/' + key).remove();
-}
-
-// ===== МОДЕРАЦИЯ =====
-function containsBadWord(text) {
-  const lower = text.toLowerCase();
-  return badWords.some(bad => lower.includes(bad));
-}
-
-function handleGuestWord(word, author, mobileId) {
-  if (!db) { showMobileMessage('❌ Firebase не подключён!', 'error'); return; }
-  const isBad = containsBadWord(word);
-  if (autoModEnabled && !isBad) {
-    pushWord(word, author || 'Гость');
-    if (mobileId) db.ref('mobileResponses').push({ type: 'approved', mobileId: mobileId, timestamp: Date.now() });
-  } else {
-    db.ref('pending').push({
-      word: word,
-      author: author || 'Аноним',
-      isBad: isBad,
-      timestamp: Date.now(),
-      mobileId: mobileId
-    });
-    if (mobileId) db.ref('mobileResponses').push({ type: 'pending', mobileId: mobileId, timestamp: Date.now() });
-  }
-}
-
-function approveWordByKey(key) {
-  db.ref('pending/' + key).once('value').then(snap => {
-    const item = snap.val();
-    if (!item) return;
-    if (words.length < MAX_BALLS) {
-      pushWord(item.word, item.author);
-      if (item.mobileId) db.ref('mobileResponses').push({ type: 'approved', mobileId: item.mobileId, timestamp: Date.now() });
-    }
-    db.ref('pending/' + key).remove();
-  });
-}
-
-function rejectWordByKey(key) {
-  db.ref('pending/' + key).once('value').then(snap => {
-    const item = snap.val();
-    if (item && item.mobileId) db.ref('mobileResponses').push({ type: 'rejected', mobileId: item.mobileId, timestamp: Date.now() });
-    db.ref('pending/' + key).remove();
-  });
-}
-
-function renderPendingList() {
-  const list = document.getElementById('pendingList');
-  const badge = document.getElementById('pendingBadge');
-  if (pendingWords.length === 0) {
-    list.innerHTML = '<div class="pending-empty">Ожидание фраз от гостей...</div>';
-    badge.classList.add('hidden');
-    return;
-  }
-  badge.textContent = pendingWords.length;
-  badge.classList.remove('hidden');
-  list.innerHTML = '';
-  pendingWords.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'pending-item' + (item.isBad ? ' bad-word' : '');
-    div.innerHTML =
-      '<div style="flex:1;">' +
-        '<div class="word-text">' + esc(item.word) + '</div>' +
-        '<div class="word-author">👤 ' + esc(item.author || 'Аноним') + ' • ' + new Date(item.timestamp).toLocaleTimeString() + (item.isBad ? ' ⚠️' : '') + '</div>' +
-      '</div>';
-    const approve = document.createElement('button');
-    approve.className = 'approve-btn'; approve.textContent = '✅';
-    approve.onclick = () => approveWordByKey(item.key);
-    const reject = document.createElement('button');
-    reject.className = 'reject-btn'; reject.textContent = '❌';
-    reject.onclick = () => rejectWordByKey(item.key);
-    div.appendChild(approve); div.appendChild(reject);
-    list.appendChild(div);
-  });
-}
-
-function toggleAutoMod() {
-  autoModEnabled = document.getElementById('autoModToggle').checked;
-}
-
-function renderWordsList() {
+function renderOperatorWords(){
   const list = document.getElementById('wordsList');
-  if (words.length === 0) {
-    list.innerHTML = '<div style="color:#666; margin:auto; text-align:center;">Пока нет слов. Добавьте первое!</div>';
-    return;
-  }
-  list.innerHTML = '';
-  words.forEach(w => {
+  const btn = document.getElementById('startBtn');
+  document.getElementById('wordCounter').textContent = words.length + ' игрушек';
+  if (btn) btn.disabled = words.length === 0;
+  list.innerHTML = words.length ? '' : '<div style="color:#666;margin:auto;text-align:center;">Пока пусто. Добавьте первое слово!</div>';
+  words.forEach(w=>{
     const chip = document.createElement('div');
     chip.className = 'word-chip';
-    chip.style.background = w.color || colorFor(w.word);
-    chip.innerHTML = '<span>' + esc(w.word) + '</span>';
-    const rm = document.createElement('span');
-    rm.className = 'remove'; rm.textContent = '✕';
-    rm.onclick = () => removeWord(w.key);
-    chip.appendChild(rm);
+    chip.style.background = `linear-gradient(135deg, ${w.color[0]}, ${w.color[1]})`;
+    const who = w.author ? `<span class="who">👤 ${esc(w.author)}</span>` : (w.from==='operator' ? '<span class="who">🎛️ вы</span>' : '');
+    chip.innerHTML = `<span>${esc(w.word)}</span>${who}<span class="remove" title="Убрать">✕</span>`;
+    chip.querySelector('.remove').onclick = ()=> db && db.ref('words/'+w.key).remove();
     list.appendChild(chip);
   });
 }
-
-// ===== УПРАВЛЕНИЕ =====
-function startShow() {
+function addOperatorWord(){
+  const input = document.getElementById('wordInput');
+  const word = input.value.trim();
+  if (!word) return;
+  if (words.length >= 40) { alert('Максимум 40 игрушек на ёлке!'); return; }
+  pushWord(word, '', 'operator');
+  input.value=''; input.focus();
+}
+function pushWord(word, author, from){
+  if (!db) return;
+  db.ref('words').push({ word: word, author: author||null, from: from||'guest', color: wordColor(word), timestamp: Date.now() });
+}
+function renderPendingList(){
+  const list = document.getElementById('pendingList');
+  const badge = document.getElementById('pendingBadge');
+  if (!pending.length){ list.innerHTML='<div class="pending-empty">Ожидание фраз от гостей...</div>'; badge.classList.add('hidden'); return; }
+  badge.textContent = pending.length; badge.classList.remove('hidden');
+  list.innerHTML='';
+  pending.forEach(item=>{
+    const div = document.createElement('div');
+    div.className = 'pending-item' + (item.isBad ? ' bad-word' : '');
+    div.innerHTML = `<div style="flex:1;"><div class="word-text">${esc(item.word)}</div>
+      <div class="word-author">👤 ${esc(item.author||'Аноним')} • ${new Date(item.timestamp||Date.now()).toLocaleTimeString()}${item.isBad?' ⚠️ подозрительное':''}</div></div>
+      <button class="approve-btn" title="Одобрить">✅</button>
+      <button class="reject-btn" title="Отклонить">❌</button>`;
+    div.querySelector('.approve-btn').onclick = ()=>approveWord(item.key);
+    div.querySelector('.reject-btn').onclick = ()=>rejectWord(item.key);
+    list.appendChild(div);
+  });
+}
+function approveWord(key){
+  if (!db) return;
+  db.ref('pending/'+key).once('value').then(snap=>{
+    const item = snap.val(); if (!item) return;
+    pushWord(item.word, item.author, 'guest');
+    db.ref('pending/'+key).remove();
+    if (item.mobileId) db.ref('mobileResponses').push({ type:'approved', mobileId:item.mobileId, timestamp:Date.now() });
+  });
+}
+function rejectWord(key){
+  if (!db) return;
+  db.ref('pending/'+key).once('value').then(snap=>{
+    const item = snap.val();
+    if (item && item.mobileId) db.ref('mobileResponses').push({ type:'rejected', mobileId:item.mobileId, timestamp:Date.now() });
+    db.ref('pending/'+key).remove();
+  });
+}
+function handleUpload(event, what){
+  const file = event.target.files[0]; if (!file) return;
+  if (file.size > 8*1024*1024){ alert('Файл слишком большой! Максимум 8 МБ.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => { if (db) db.ref('assets/'+what).set(e.target.result); };
+  reader.readAsDataURL(file);
+  event.target.value='';
+}
+function updateUploadBtn(id, loaded){
+  const btn = document.getElementById(id); if (!btn) return;
+  btn.classList.toggle('loaded', !!loaded);
+}
+function openGuestScreen(){
+  const base = window.location.href.split('#')[0];
+  window.open(base + '#guest', '_blank', 'width=1280,height=860');
+}
+function toggleGarland(){
+  garlandOn = !garlandOn;
+  const btn = document.getElementById('garlandBtn');
+  btn.textContent = garlandOn ? '💡 Выключить гирлянду' : '💡 Включить гирлянду';
+  btn.classList.toggle('active', garlandOn);
+  if (db) db.ref('commands/garland').set(garlandOn);
+}
+function startShow(){
   if (!words.length) return;
-  if (!db) { alert('Сначала подключите Firebase!'); return; }
+  if (!db) { alert('Firebase не подключён!'); return; }
   const msg = document.getElementById('finalInput').value.trim() || 'С Новым Годом!';
   db.ref('commands/finalMessage').set(msg);
   db.ref('commands/start').set(true);
 }
-
-function updateGarlandBtn() {
-  const btn = document.getElementById('garlandBtn');
-  if (!btn) return;
-  btn.textContent = garlandOn ? '💡 Выключить гирлянду' : '💡 Включить гирлянду';
-  btn.classList.toggle('active', garlandOn);
-}
-
-function toggleGarland() {
-  garlandOn = !garlandOn;
-  updateGarlandBtn();
-  if (db) db.ref('commands/garland').set(garlandOn);
-}
-
-function resetAll() {
-  if (!confirm('Сбросить все слова и вернуть ёлку в начало?')) return;
-  if (db) {
+function resetAll(){
+  if (!confirm('Убрать все игрушки и сбросить ёлку?')) return;
+  if (db){
     db.ref('words').remove();
     db.ref('pending').remove();
-    db.ref('commands').set({ garland: false, start: false, reset: true, finalMessage: '' });
+    db.ref('commands').set({ garland:false, start:false, reset:true, finalMessage:'' });
   }
-  words = []; pendingWords = [];
-  garlandOn = false; updateGarlandBtn();
-  document.getElementById('wordInput').value = '';
-  document.getElementById('finalInput').value = '';
-  if (currentMode === 'operator') renderWordsList();
+  words=[]; pending=[]; garlandOn=false;
+  const btn=document.getElementById('garlandBtn'); if(btn){ btn.textContent='💡 Включить гирлянду'; btn.classList.remove('active'); }
+  renderOperatorWords(); renderPendingList();
 }
 
-function openGuestScreen() {
-  const baseUrl = window.location.href.split('#')[0];
-  window.open(baseUrl + '#guest', '_blank', 'width=1200,height=800');
+// ===== ЭКРАН ГОСТЯ (мобильный) =====
+function initMobile(){
+  myMobileId = 'mob_' + Date.now() + '_' + Math.random().toString(36).slice(2,10);
+  document.getElementById('guestWord').addEventListener('keypress', e=>{ if(e.key==='Enter') submitGuestWord(); });
+  const base = window.location.href.split('#')[0];
+  document.getElementById('watchBtn').href = base + '#guest';
+  makeMobileSnow();
 }
-
-// ===== ЗАГРУЗКА ИЗОБРАЖЕНИЙ =====
-function handleBgUpload(event) { uploadAsset(event, 'assets/bg', 'bgUploadBtn'); }
-function handleTreeUpload(event) { uploadAsset(event, 'assets/tree', 'treeUploadBtn'); }
-
-function uploadAsset(event, path, btnId) {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  if (file.size > 8 * 1024 * 1024) { alert('Файл слишком большой! Максимум 8 МБ.'); return; }
-  if (!db) { alert('Сначала подключите Firebase!'); return; }
-  const reader = new FileReader();
-  reader.onload = (e) => db.ref(path).set(e.target.result);
-  reader.readAsDataURL(file);
+function makeMobileSnow(){
+  for (let i=0;i<24;i++){
+    const s = document.createElement('span');
+    s.className='mobile-snow';
+    s.textContent=['❄','❅','✦'][i%3];
+    s.style.left = Math.random()*100+'%';
+    s.style.fontSize = (Math.random()*0.9+0.5)+'em';
+    s.style.animationDuration = (Math.random()*8+7)+'s';
+    s.style.animationDelay = (Math.random()*10)+'s';
+    document.body.appendChild(s);
+  }
 }
-
-function updateUploadButtonState(btnId, hasAsset) {
-  const btn = document.getElementById(btnId);
-  if (btn) btn.classList.toggle('loaded', !!hasAsset);
+function renderLiveChips(){
+  const box = document.getElementById('liveChips');
+  document.getElementById('liveCount').textContent = words.length;
+  box.innerHTML = words.length ? '' : '<div class="live-empty">Пока пусто — стань первым!</div>';
+  [...words].slice(-14).forEach(w=>{
+    const c = document.createElement('span');
+    c.className='live-chip';
+    c.style.background = `linear-gradient(135deg, ${w.color[0]}, ${w.color[1]})`;
+    c.textContent = w.word;
+    box.appendChild(c);
+  });
 }
-
-// ===== МОБИЛЬНАЯ СТРАНИЦА =====
-function submitGuestWord() {
+function submitGuestWord(){
   const wordInput = document.getElementById('guestWord');
   const nameInput = document.getElementById('guestName');
+  const submitBtn = document.getElementById('submitBtn');
   const word = wordInput.value.trim();
   const author = nameInput.value.trim();
-  if (!word) { showMobileMessage('⚠️ Введи слово!', 'error'); return; }
-  if (word.length > 20) { showMobileMessage('⚠️ Максимум 20 символов!', 'error'); return; }
-  handleGuestWord(word, author, 'mob_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11));
-  wordInput.value = '';
-  nameInput.value = '';
-}
+  if (!connected || !db){ showMobileMessage('❌ Ёлка ещё не готова. Обновите страницу чуть позже.', 'error'); return; }
+  if (!word){ showMobileMessage('⚠️ Введи слово!', 'error'); return; }
+  if (words.length >= 40){ showMobileMessage('🎄 Ёлка уже полная! Больше слов не влезет.', 'error'); return; }
 
-function showMobileMessage(text, type) {
+  const isBad = containsBadWord(word);
+  submitBtn.disabled = true;
+
+  if (autoMod && !isBad){
+    pushWord(word, author, 'guest');
+    db.ref('mobileResponses').push({ type:'approved', mobileId:myMobileId, timestamp:Date.now() });
+    showMobileMessage('✅ Готово! Твоё слово уже висит на ёлке 🎄', 'success');
+  } else {
+    db.ref('pending').push({ word:word, author:author||'Аноним', isBad:isBad, mobileId:myMobileId, timestamp:Date.now() });
+    db.ref('mobileResponses').push({ type:'sent', mobileId:myMobileId, timestamp:Date.now() });
+    showMobileMessage(isBad ? '🤔 Хм, это слово отправлено на проверку оператору...' : '⏳ Отправлено оператору на проверку — жди!', 'waiting');
+  }
+  wordInput.value='';
+  submitBtn.disabled = false;
+}
+function showMobileMessage(text, type){
   const msg = document.getElementById('mobileMessage');
   msg.textContent = text;
   msg.className = 'mobile-message ' + type;
-  setTimeout(() => msg.classList.add('hidden'), 5000);
+  msg.classList.remove('hidden');
+  clearTimeout(showMobileMessage._t);
+  showMobileMessage._t = setTimeout(()=>msg.classList.add('hidden'), 6000);
 }
 
-// ===== ГОСТЕВАЯ СЦЕНА (canvas) =====
-let cv, ctx, W = 0, H = 0;
-let phase = 0, spinSpeed = 0, spinning = false, spinStart = 0, exploded = false, flashAlpha = 0;
-let bgImg = null, treeImg = null;
-let particles = [];
-let lastTs = 0, dtG = 0.016;
-const stars = [];
-const snow = [];
+// ===== ЭКРАН ЗРИТЕЛЕЙ: СЦЕНА =====
+let cv=null, ctx=null, fx=null, fxCtx=null;
+let W=0, H=0, DPR=1;
+let stars=[], snow=[], sceneState='idle';
+let rot=0, rotSpeed=0.0022, spinStart=0, spinMsg='';
+let treeAlpha=1, flashAlpha=0;
+let particles=[];
+let lastT=performance.now();
 
-function initGuestMode() {
-  cv = document.getElementById('scene');
+function initGuest(){
+  cv = document.getElementById('sceneCanvas');
   ctx = cv.getContext('2d');
+  fx = document.getElementById('fxCanvas');
+  fxCtx = fx.getContext('2d');
   resize();
   window.addEventListener('resize', resize);
-  for (let i = 0; i < 140; i++) stars.push({ x: Math.random(), y: Math.random() * 0.75, r: Math.random() * 1.4 + 0.3, tw: Math.random() * 6.28, sp: 0.5 + Math.random() });
-  for (let i = 0; i < 120; i++) snow.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + 0.8, sp: 0.4 + Math.random() * 1.2, drift: Math.random() * 6.28 });
-  requestAnimationFrame(guestLoop);
+  generateQR();
+  for (let i=0;i<160;i++) stars.push({x:Math.random(), y:Math.random()*0.7, r:Math.random()*1.4+0.3, tw:Math.random()*6.28});
+  for (let i=0;i<70;i++) snow.push({x:Math.random(), y:Math.random(), s:Math.random()*2.2+0.7, v:Math.random()*0.05+0.02, drift:Math.random()*6.28});
+  requestAnimationFrame(loop);
+}
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+  fx.width = W*DPR; fx.height = H*DPR; fxCtx.setTransform(DPR,0,0,DPR,0,0);
+}
+function generateQR(){
+  const box = document.getElementById('qrcode');
+  box.innerHTML='';
+  const base = window.location.href.split('#')[0];
+  try { new QRCode(box, { text: base + '#mobile', width:110, height:110, colorDark:'#000000', colorLight:'#ffffff' }); }
+  catch(e){ box.innerHTML='<p style="color:red;font-size:12px;">Ошибка QR</p>'; }
 }
 
-function resize() {
-  if (!cv) return;
-  W = cv.width = window.innerWidth;
-  H = cv.height = window.innerHeight;
+// --- геометрия ёлки ---
+function treeGeom(){
+  const cx = W/2;
+  const topY = H*0.16, baseY = H*0.9;
+  const halfW = Math.min(W*0.40, H*0.33);
+  return { cx, topY, baseY, halfW, height: baseY-topY };
 }
-
-function treeGeom() {
-  return {
-    cx: W / 2,
-    topY: H * 0.14,
-    baseY: H * 0.86,
-    maxR: Math.min(W, H) * 0.30
-  };
-}
-
-let ballObjs = [];
-
-function rebuildBalls() {
-  const n = Math.max(words.length, 1);
-  ballObjs = words.map((w, i) => {
-    const t = (i + 0.5) / n;
-    return {
-      word: w.word,
-      color: Array.isArray(w.color) ? w.color[0] : (w.color || colorFor(w.word)),
-      t: Math.max(0.06, Math.min(t, 0.95)),
-      ang: t * Math.PI * 5
-    };
-  });
-  const wm = document.getElementById('waitingMsg');
-  if (wm) wm.classList.toggle('hidden', words.length > 0 && !exploded);
-}
-
-function guestLoop(ts) {
-  dtG = Math.min((ts - lastTs) / 1000, 0.05);
-  lastTs = ts;
-  if (spinning && !exploded) {
-    const el = (ts - spinStart) / 1000;
-    spinSpeed = 0.4 + Math.pow(Math.min(el / 6, 1), 2) * 45;
-    if (el >= 6.3) {
-      exploded = true;
-      flashAlpha = 1;
-      spawnExplosion();
-      const ft = pendingFinalText;
-      setTimeout(() => showFinal(ft), 700);
-    }
-  }
-  phase += spinSpeed * dtG;
-  drawScene(ts);
-  requestAnimationFrame(guestLoop);
-}
-
-function drawScene(ts) {
-  if (!ctx) return;
+function ballParams(i, n){
   const g = treeGeom();
-  if (bgImg && bgImg.complete && bgImg.naturalWidth) {
-    drawCover(bgImg);
-  } else {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#050816');
-    grad.addColorStop(0.6, '#0b1030');
-    grad.addColorStop(1, '#1a0f2e');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-  }
-  drawAurora(ts);
-  drawStars(ts);
-  drawSnow();
-  if (!exploded) {
-    drawTree(g, ts);
-    drawGarland(g, ts);
-    drawBalls(g);
-  }
-  drawParticles();
-  if (flashAlpha > 0) {
-    ctx.fillStyle = 'rgba(255,250,220,' + flashAlpha + ')';
-    ctx.fillRect(0, 0, W, H);
-    flashAlpha -= 0.03;
-  }
+  const t = n<=1 ? 0.5 : i/(n-1);
+  const y = g.topY + g.height*(0.24 + 0.66*t);
+  const localHalf = g.halfW * ((y - g.topY)/g.height);
+  const r = localHalf * 0.78;
+  const angle = i * 2.399963;
+  return { y, r, angle };
+}
+function ballScreenPos(p){
+  const g = treeGeom();
+  const x = g.cx + Math.cos(p.angle + rot) * p.r;
+  const depth = (Math.sin(p.angle + rot) + 1)/2; // 0 сзади .. 1 спереди
+  return { x, y:p.y, depth };
+}
+function rebuildBalls(){
+  document.getElementById('waitingMsg').classList.toggle('hidden', words.length>0 && sceneState==='idle');
 }
 
-function drawCover(img) {
-  const ir = img.naturalWidth / img.naturalHeight, cr = W / H;
-  let dw, dh;
-  if (ir > cr) { dh = H; dw = H * ir; } else { dw = W; dh = W / ir; }
-  ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-}
-
-function drawAurora(ts) {
-  const bands = ['77,232,194', '123,108,255', '255,107,214'];
-  const t = ts / 1000;
-  bands.forEach((c, i) => {
-    const baseY = H * (0.16 + 0.1 * i);
-    const amp = H * 0.05;
-    const off = t * (0.25 + 0.12 * i) + i * 2;
-    ctx.beginPath();
-    for (let x = 0; x <= W; x += 20) {
-      const y = baseY + Math.sin(x / W * 9.4 + off) * amp + Math.sin(x / W * 3 + off * 1.7) * amp * 0.6;
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+// --- отрисовка ---
+function loop(now){
+  const dt = Math.min((now-lastT)/1000, 0.05);
+  lastT = now;
+  if (mode === 'guest'){
+    if (sceneState==='spin'){
+      const el = (now - spinStart)/1000;
+      rotSpeed = 0.004 + Math.pow(Math.min(el/6,1), 2)*0.9;
+      if (el >= 6.2) beginExplosion();
+    } else if (sceneState==='idle'){
+      rotSpeed = 0.0022;
     }
-    ctx.lineTo(W, baseY + H * 0.4);
-    ctx.lineTo(0, baseY + H * 0.4);
-    ctx.closePath();
-    const gr = ctx.createLinearGradient(0, baseY - amp, 0, baseY + H * 0.4);
-    gr.addColorStop(0, 'rgba(' + c + ',0)');
-    gr.addColorStop(0.25, 'rgba(' + c + ',0.22)');
-    gr.addColorStop(1, 'rgba(' + c + ',0)');
-    ctx.fillStyle = gr;
-    ctx.fill();
-  });
-}
-
-function drawStars(ts) {
-  stars.forEach(s => {
-    ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(ts / 1000 * s.sp + s.tw));
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-}
-
-function drawSnow() {
-  snow.forEach(f => {
-    f.y += f.sp * dtG / H * 600;
-    f.drift += 0.01;
-    f.x += Math.sin(f.drift) * 0.0006;
-    if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
-    ctx.globalAlpha = 0.7;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(f.x * W, f.y * H, f.r, 0, 6.283);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-}
-
-function drawTree(g, ts) {
-  if (treeImg && treeImg.complete && treeImg.naturalWidth) {
-    const th = H * 0.8;
-    const tw = th * (treeImg.naturalWidth / treeImg.naturalHeight);
-    ctx.drawImage(treeImg, g.cx - tw / 2, g.baseY - th, tw, th);
-    return;
+    rot += rotSpeed * dt * 60;
+    drawScene(now);
+    drawFx(dt);
   }
-  const layers = 6;
-  for (let i = 0; i < layers; i++) {
-    const f = i / layers;
-    const yTop = g.topY + (g.baseY - g.topY) * (0.16 + 0.8 * f);
-    const layerH = (g.baseY - g.topY) * (0.3 - f * 0.03);
-    const half = g.maxR * (0.25 + 0.75 * f);
-    ctx.beginPath();
-    ctx.moveTo(g.cx, yTop);
-    ctx.lineTo(g.cx - half, yTop + layerH);
-    ctx.lineTo(g.cx + half, yTop + layerH);
-    ctx.closePath();
-    const gr = ctx.createLinearGradient(g.cx - half, 0, g.cx + half, 0);
-    gr.addColorStop(0, '#0b4d22');
-    gr.addColorStop(0.5, '#137a36');
-    gr.addColorStop(1, '#0a3d1c');
-    ctx.fillStyle = gr;
-    ctx.fill();
-  }
-  ctx.fillStyle = '#4a2511';
-  ctx.fillRect(g.cx - g.maxR * 0.08, g.baseY, g.maxR * 0.16, H * 0.06);
-  drawStar(g.cx, g.topY, g.maxR * 0.09, ts);
+  requestAnimationFrame(loop);
 }
-
-function drawStar(cx, cy, r, ts) {
-  const pulse = 1 + 0.15 * Math.sin(ts / 500);
+function drawScene(now){
+  ctx.clearRect(0,0,W,H);
+  // фон
+  if (bgImg && bgImg.complete && bgImg.naturalWidth){
+    const ir = bgImg.width/bgImg.height, cr = W/H;
+    let dw,dh;
+    if (ir>cr){ dh=H; dw=H*ir; } else { dw=W; dh=W/ir; }
+    ctx.drawImage(bgImg,(W-dw)/2,(H-dh)/2,dw,dh);
+    ctx.fillStyle='rgba(4,6,18,0.35)'; ctx.fillRect(0,0,W,H);
+  } else {
+    const g = ctx.createRadialGradient(W/2,H*1.05,H*0.1,W/2,H*0.4,W);
+    g.addColorStop(0,'#12224a'); g.addColorStop(0.55,'#0a0e2a'); g.addColorStop(1,'#000');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    drawAurora(now);
+    ctx.save();
+    stars.forEach(s=>{
+      const a = 0.4+0.6*Math.abs(Math.sin(now*0.001+s.tw));
+      ctx.globalAlpha=a; ctx.fillStyle='#fff';
+      ctx.beginPath(); ctx.arc(s.x*W, s.y*H, s.r, 0, 6.283); ctx.fill();
+    });
+    ctx.restore();
+  }
+  // снег
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(pulse, pulse);
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const rr = i % 2 === 0 ? r : r * 0.45;
-    const a = -Math.PI / 2 + i * Math.PI / 5;
-    if (i) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  snow.forEach(f=>{
+    f.y += f.v*dt*2; if (f.y>1.05) { f.y=-0.05; f.x=Math.random(); }
+    ctx.globalAlpha=0.75; ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(f.x*W + Math.sin(now*0.001+f.drift)*12, f.y*H, f.s, 0, 6.283); ctx.fill();
+  });
+  ctx.restore();
+
+  if (sceneState==='final') return;
+  // ёлка
+  const g = treeGeom();
+  ctx.save();
+  ctx.globalAlpha = treeAlpha;
+  if (treeImg && treeImg.complete && treeImg.naturalWidth){
+    const maxH = H*0.85, maxW = W*0.85;
+    const ir = treeImg.width/treeImg.height;
+    let dw,dh; if (ir>maxW/maxH){ dw=maxW; dh=maxW/ir; } else { dh=maxH; dw=maxH*ir; }
+    ctx.drawImage(treeImg, g.cx-dw/2, g.baseY-dh+H*0.02, dw, dh);
+  } else {
+    drawProceduralTree(g, now);
   }
-  ctx.closePath();
-  ctx.fillStyle = '#ffd700';
-  ctx.shadowColor = '#ffd700';
-  ctx.shadowBlur = 25;
-  ctx.fill();
+  drawGarland(g, now);
+  // шары: сначала задние
+  const drawn = [];
+  words.forEach((w,i)=>{
+    const p = ballParams(i, words.length);
+    const s = ballScreenPos(p);
+    drawn.push({ w, p, s });
+  });
+  drawn.sort((a,b)=>a.s.depth-b.s.depth);
+  drawn.forEach(d=>drawOrnament(d, now));
+  ctx.restore();
+}
+function drawProceduralTree(g, now){
+  ctx.save();
+  ctx.shadowColor='rgba(60,255,140,.35)'; ctx.shadowBlur=30;
+  ctx.fillStyle='#3d2410'; ctx.fillRect(g.cx-g.halfW*0.12, g.baseY, g.halfW*0.24, H*0.07);
+  const layers=7;
+  for (let L=0; L<layers; L++){
+    const t0=L/layers, t1=(L+1.35)/layers;
+    const y0=g.topY+g.height*(0.18+t0*0.82);
+    const y1=g.topY+g.height*(0.18+t1*0.82);
+    const w0=g.halfW*((y0-g.topY)/g.height);
+    const w1=g.halfW*((y1-g.topY)/g.height)*1.05;
+    const grad=ctx.createLinearGradient(g.cx-w1,0,g.cx+w1,0);
+    const shade=['#0a4d22','#0d5c2a','#0f6b30','#117a36','#138a3c','#159942','#17a848'][L];
+    grad.addColorStop(0,'#063d1a'); grad.addColorStop(0.5,shade); grad.addColorStop(1,'#043014');
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    ctx.moveTo(g.cx, y0);
+    ctx.lineTo(g.cx+w1, y1); ctx.lineTo(g.cx+w1*0.35, y1);
+    ctx.lineTo(g.cx+w1*0.1, y1-H*0.012);
+    ctx.lineTo(g.cx-w1*0.1, y1-H*0.012);
+    ctx.lineTo(g.cx-w1*0.35, y1);
+    ctx.closePath(); ctx.fill();
+  }
+  // звезда
+  const sy=g.topY, pulse=1+0.12*Math.sin(now*0.003);
+  ctx.fillStyle='#ffd700'; ctx.shadowColor='#ffd700'; ctx.shadowBlur=40;
+  ctx.beginPath();
+  for (let k=0;k<10;k++){
+    const rr=(k%2? 7:17)*pulse, a=-Math.PI/2 + k*Math.PI/5;
+    ctx[k?'lineTo':'moveTo'](g.cx+Math.cos(a)*rr, sy+Math.sin(a)*rr);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawGarland(g, now){
+  const bright = garlandOn || sceneState!=='idle';
+  const cols=['#ff2d2d','#ffe14d','#37ff8b','#37c8ff','#ff5ce1','#ff9a3d'];
+  const rows=[0.34,0.52,0.7,0.87];
+  rows.forEach((f,ri)=>{
+    const y=g.topY+g.height*f;
+    const wLocal=g.halfW*((y-g.topY)/g.height)*1.04;
+    const n=9+ri*2;
+    for (let k=0;k<n;k++){
+      const t=k/(n-1);
+      const x=g.cx-wLocal+t*2*wLocal;
+      const ly=y + Math.sin(t*Math.PI)*10 - 6;
+      const phase=now*0.004 + ri + k*0.9;
+      const a = bright ? (0.55+0.45*Math.abs(Math.sin(phase))) : 0.10;
+      const c=cols[(k+ri)%cols.length];
+      ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=c; ctx.shadowColor=c; ctx.shadowBlur=bright?18:6;
+      ctx.beginPath(); ctx.arc(x,ly,4.2,0,6.283); ctx.fill(); ctx.restore();
+    }
+  });
+}
+function drawOrnament(d, now){
+  const {w,p,s} = d;
+  const R = Math.max(14, Math.min(W,H)*0.042) * (0.75+0.5*s.depth);
+  ctx.save();
+  ctx.globalAlpha = 0.45+0.55*s.depth;
+  ctx.translate(s.x, s.y);
+  // нить
+  ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,-R-14); ctx.lineTo(0,-R); ctx.stroke();
+  // колпачок
+  ctx.fillStyle='#d8d8d8'; ctx.shadowBlur=0;
+  ctx.fillRect(-R*0.14, -R-R*0.28, R*0.28, R*0.26);
+  // шар
+  ctx.shadowColor=w.color[0]; ctx.shadowBlur=22;
+  const grad=ctx.createRadialGradient(-R*0.35,-R*0.35,R*0.15,0,0,R);
+  grad.addColorStop(0,'#ffffff');
+  grad.addColorStop(0.25,w.color[0]);
+  grad.addColorStop(1,w.color[1]);
+  ctx.fillStyle=grad;
+  ctx.beginPath(); ctx.arc(0,0,R,0,6.283); ctx.fill();
+  ctx.shadowBlur=0;
+  // блик
+  ctx.fillStyle='rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.ellipse(-R*0.35,-R*0.4,R*0.22,R*0.14,-0.6,0,6.283); ctx.fill();
+  // текст
+  ctx.fillStyle='#fff';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  const maxChars=Math.max(4,Math.floor(R*0.55));
+  const lines=wrapText(w.word,maxChars).slice(0,3);
+  let fs=R*0.62/Math.max(1,lines.length*0.62);
+  fs=Math.min(fs, R*0.62);
+  ctx.font='bold '+fs+'px Segoe UI, Tahoma, sans-serif';
+  ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=4;
+  const lh=fs*1.05, y0=-(lines.length-1)*lh/2;
+  lines.forEach((ln,li)=>ctx.fillText(ln,0,y0+li*lh));
+  ctx.restore();
+}
+function wrapText(text,maxChars){
+  const parts=String(text).split(' '); const lines=[]; let cur='';
+  parts.forEach(p=>{
+    if ((cur+(cur?' ':'')+p).length<=maxChars || !cur) cur=(cur?cur+' ':'')+p;
+    else { lines.push(cur); cur=p; }
+  });
+  if (cur) lines.push(cur);
+  return lines.length?lines:['…'];
+}
+function drawAurora(now){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  const bands=[
+    {y0:H*0.06,h1:H*0.2,c:'0,255,170',ph:0},
+    {y0:H*0.14,h1:H*0.16,c:'120,80,255',ph:2.0},
+    {y0:H*0.22,h1:H*0.14,c:'0,200,255',ph:4.1}
+  ];
+  bands.forEach(b=>{
+    for (let k=0;k<2;k++){
+      const off=Math.sin(now*0.0003+b.ph+k*1.7)*H*0.03;
+      const alpha=0.05+0.045*Math.abs(Math.sin(now*0.0005+b.ph+k));
+      const grad=ctx.createLinearGradient(0,0,0,b.h1*2.4);
+      grad.addColorStop(0,'rgba('+b.c+','+alpha+')');
+      grad.addColorStop(1,'rgba('+b.c+',0)');
+      ctx.fillStyle=grad;
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      for (let x=0;x<=W;x+=W/26){
+        const y=b.y0+off+Math.sin(x*0.0035+now*0.0004+b.ph+k*2.1)*H*0.05;
+        ctx.lineTo(x,y);
+      }
+      ctx.lineTo(W,0); ctx.closePath(); ctx.fill();
+    }
+  });
   ctx.restore();
 }
 
-const GARLAND_COLORS = ['#ff3b3b', '#ffe14d', '#4dff64', '#4db8ff', '#ff4dd2', '#ffa64d'];
-
-function drawGarland(g, ts) {
-  const loops = 4, per = 14;
-  const bright = (garlandOn || spinning) ? 1 : 0.25;
-  for (let j = 0; j < loops; j++) {
-    const t = 0.2 + 0.25 * j;
-    const r = g.maxR * (0.3 + 0.7 * t);
-    const y = g.topY + (g.baseY - g.topY) * t;
-    for (let k = 0; k < per; k++) {
-      const a = (k / per) * Math.PI * 2 + j * 0.35 + phase;
-      const x = g.cx + r * Math.cos(a);
-      const depth = (Math.sin(a) + 1) / 2;
-      const c = GARLAND_COLORS[(j * 3 + k) % GARLAND_COLORS.length];
-      const flick = 0.6 + 0.4 * Math.sin(ts / 200 + k * 1.7 + j);
-      ctx.globalAlpha = (0.25 + 0.75 * depth) * bright * flick;
-      ctx.fillStyle = c;
-      ctx.shadowColor = c;
-      ctx.shadowBlur = 12 * bright;
-      ctx.beginPath();
-      ctx.arc(x, y, 3.5 + 2 * depth, 0, 6.283);
-      ctx.fill();
+// ===== ФИНАЛ: РАЗГОН, ВСПЫШКА, ИСКРЫ, НАДПИСЬ =====
+function beginShow(msg){
+  if (sceneState!=='idle') return;
+  sceneState='spin';
+  spinMsg=msg; spinStart=performance.now();
+  document.getElementById('waitingMsg').classList.add('hidden');
+}
+function beginExplosion(){
+  sceneState='explode';
+  document.getElementById('fxCanvas').classList.remove('hidden');
+  flashAlpha=1;
+  particles=[];
+  const g=treeGeom();
+  // осколки ёлки и шары со словами
+  words.forEach((w,i)=>{
+    const p=ballParams(i,words.length), s=ballScreenPos(p);
+    for (let k=0;k<12;k++){
+      const a=Math.random()*6.283, sp=Math.random()*10+3;
+      particles.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,size:Math.random()*4+2,color:w.color[k%2],life:1,decay:Math.random()*0.012+0.004});
     }
-  }
-  ctx.globalAlpha = 1;
-  ctx.shadowBlur = 0;
-}
-
-function lighten(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = Math.min(255, (n >> 16) + 90);
-  const gg = Math.min(255, ((n >> 8) & 255) + 90);
-  const b = Math.min(255, (n & 255) + 90);
-  return 'rgb(' + r + ',' + gg + ',' + b + ')';
-}
-
-function wrapText(word) {
-  const parts = [];
-  let cur = '';
-  for (const ch of word) {
-    if (cur.length >= 7) { parts.push(cur); cur = ch; } else cur += ch;
-  }
-  if (cur) parts.push(cur);
-  return parts.slice(0, 4);
-}
-
-function drawBalls(g) {
-  // позиции
-  ballObjs.forEach(b => {
-    const r = g.maxR * (0.3 + 0.7 * b.t);
-    b.y = g.topY + (g.baseY - g.topY) * b.t;
-    const a = b.ang + phase;
-    b.sx = g.cx + r * Math.cos(a);
-    b.z = Math.sin(a);
   });
-  const baseR = Math.min(W, H) * 0.045;
-  ballObjs.slice().sort((p, q) => p.z - q.z).forEach(b => {
-    const depth = (b.z + 1) / 2;
-    const R = baseR * (0.7 + 0.35 * depth);
-    ctx.globalAlpha = 0.4 + 0.6 * depth;
-    const gr = ctx.createRadialGradient(b.sx - R * 0.35, b.y - R * 0.35, R * 0.1, b.sx, b.y, R);
-    gr.addColorStop(0, lighten(b.color));
-    gr.addColorStop(1, b.color);
-    ctx.fillStyle = gr;
-    ctx.shadowColor = b.color;
-    ctx.shadowBlur = 14 * depth;
-    ctx.beginPath();
-    ctx.arc(b.sx, b.y, R, 0, 6.283);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold ' + Math.max(8, R * 0.42) + 'px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const lines = wrapText(b.word);
-    lines.forEach((ln, i) => ctx.fillText(ln, b.sx, b.y + (i - (lines.length - 1) / 2) * R * 0.5));
-  });
-  ctx.globalAlpha = 1;
+  for (let i=0;i<320;i++){
+    const a=Math.random()*6.283, sp=Math.random()*15+4;
+    const cx0=g.cx+(Math.random()-0.5)*g.halfW*1.2;
+    const cy0=g.topY+Math.random()*g.height;
+    particles.push({x:cx0,y:cy0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-5,size:Math.random()*4.5+1.5,
+      color:['#ffffff','#ffd700','#7dffb0','#38d9ff','#ff5ce1','#ff9a3d'][i%6],life:1,decay:Math.random()*0.014+0.005});
+  }
+  setTimeout(()=>{ sceneState='final'; showFinal(spinMsg); }, 900);
 }
-
-function startSpin(text) {
-  if (spinning || exploded) return;
-  pendingFinalText = text;
-  spinning = true;
-  spinStart = performance.now();
-}
-
-function spawnExplosion() {
-  const g = treeGeom();
-  const colors = ['#ff3b3b', '#ffd700', '#4dff64', '#4db8ff', '#ff4dd2', '#ffa64d', '#ffffff', '#b2ff59'];
-  const mk = (x, y, n, spd) => {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283;
-      const s = (Math.random() * 0.6 + 0.4) * spd;
-      particles.push({
-        x: x, y: y,
-        vx: Math.cos(a) * s,
-        vy: Math.sin(a) * s - spd * 0.25,
-        size: Math.random() * 4 + 2,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        life: 1,
-        decay: Math.random() * 0.012 + 0.006
-      });
-    }
-  };
-  ballObjs.forEach(b => { if (b.sx !== undefined) mk(b.sx, b.y, 10, 7); });
-  mk(g.cx, g.baseY - (g.baseY - g.topY) / 2, 220, 12);
-}
-
-function drawParticles() {
+function drawFx(dt){
+  fxCtx.clearRect(0,0,W,H);
+  if (flashAlpha>0){
+    fxCtx.fillStyle='rgba(255,255,235,'+flashAlpha+')';
+    fxCtx.fillRect(0,0,W,H);
+    flashAlpha-=dt*1.4;
+  }
+  if (sceneState==='explode'){
+    treeAlpha=Math.max(0,treeAlpha-dt*2.2);
+  }
   if (!particles.length) return;
-  particles.forEach(p => {
-    if (p.life <= 0) return;
-    p.x += p.vx; p.y += p.vy;
-    p.vy += 0.18; p.vx *= 0.99;
-    p.life -= p.decay;
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, 6.283);
-    ctx.fill();
+  particles.forEach(p=>{
+    if (p.life<=0) return;
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.16; p.vx*=0.99; p.life-=p.decay;
+    fxCtx.globalAlpha=Math.max(0,p.life);
+    fxCtx.fillStyle=p.color; fxCtx.shadowColor=p.color; fxCtx.shadowBlur=12;
+    fxCtx.beginPath(); fxCtx.arc(p.x,p.y,p.size,0,6.283); fxCtx.fill();
   });
-  ctx.globalAlpha = 1;
-  ctx.shadowBlur = 0;
-  if (particles.every(p => p.life <= 0)) particles = [];
+  fxCtx.globalAlpha=1; fxCtx.shadowBlur=0;
+  particles=particles.filter(p=>p.life>0 && p.y<H+60);
 }
-
-function showFinal(text) {
-  document.getElementById('finalText').textContent = text || 'С Новым Годом!';
+function showFinal(text){
+  const box=document.getElementById('finalText');
+  box.innerHTML='';
+  [...text].forEach((ch,i)=>{
+    const span=document.createElement('span');
+    span.textContent=ch===' '?'\u00A0':ch;
+    span.style.animationDelay=(i*0.07)+'s';
+    box.appendChild(span);
+  });
   document.getElementById('finalMessage').classList.add('show');
 }
-
-function resetGuest() {
-  exploded = false;
-  spinning = false;
-  spinSpeed = 0;
-  particles = [];
-  flashAlpha = 0;
+function resetGuestView(){
+  sceneState='idle'; treeAlpha=1; flashAlpha=0; particles=[]; rotSpeed=0.0022;
+  document.getElementById('fxCanvas').classList.add('hidden');
+  fxCtx && fxCtx.clearRect(0,0,W,H);
   document.getElementById('finalMessage').classList.remove('show');
-  document.getElementById('waitingMsg').classList.remove('hidden');
+  document.getElementById('waitingMsg').classList.toggle('hidden', words.length>0);
 }
-
-function generateQR() {
-  const qrContainer = document.getElementById('qrcode');
-  qrContainer.innerHTML = '';
-  const baseUrl = window.location.href.split('#')[0];
-  try {
-    new QRCode(qrContainer, { text: baseUrl + '#mobile', width: 120, height: 120, colorDark: '#000000', colorLight: '#ffffff' });
-  } catch(e) {
-    qrContainer.innerHTML = '<p style="color:red;">Ошибка QR</p>';
-  }
-}
-
-// ===== СНЕЖИНКИ ДЛЯ ОПЕРАТОРА =====
-function createSnowflakes() {
-  const flakes = ['❄', '❅', '❆', '✦'];
-  for (let i = 0; i < 40; i++) {
-    const sf = document.createElement('div');
-    sf.className = 'snowflake';
-    sf.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-    sf.style.left = Math.random() * 100 + '%';
-    sf.style.fontSize = (Math.random() * 1.2 + 0.5) + 'em';
-    sf.style.animationDuration = (Math.random() * 10 + 8) + 's';
-    sf.style.animationDelay = Math.random() * 10 + 's';
-    sf.style.opacity = Math.random() * 0.6 + 0.3;
-    document.body.appendChild(sf);
-  }
-}
-
-// ===== ИНИЦИАЛИЗАЦИЯ РЕЖИМОВ =====
-if (currentMode === 'operator') {
-  document.getElementById('operatorScreen').classList.remove('hidden');
-  createSnowflakes();
-  document.getElementById('wordInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') addWord(); });
-  if (!firebaseConfig) document.getElementById('firebaseSetup').style.display = 'block';
-} else if (currentMode === 'guest') {
-  document.getElementById('guestScreen').classList.remove('hidden');
-  generateQR();
-  initGuestMode();
-} else {
-  document.getElementById('mobileScreen').classList.remove('hidden');
-  document.getElementById('guestWord').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitGuestWord(); });
-}
-
-if (firebaseConfig) initFirebase();
 </script>
 </body>
 </html>
