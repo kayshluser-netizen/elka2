@@ -5,124 +5,135 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎄 Новогодняя Ёлка Желаний</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: 'Segoe UI', Tahoma, sans-serif;
-  background: #000; color: #fff;
-  overflow: hidden; height: 100vh; width: 100vw;
-}
-.sky { position: fixed; inset: 0; background: radial-gradient(ellipse at bottom, #1b2a4a 0%, #0a0e2a 50%, #000 100%); z-index: 0; }
-.stars, .stars2, .stars3 { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 40px 70px, #fff, transparent), radial-gradient(1px 1px at 90px 40px, #fff, transparent), radial-gradient(2px 2px at 160px 120px, #fff, transparent); background-size: 400px 200px; animation: twinkle 4s infinite; }
-.stars2 { background-size: 600px 300px; animation-duration: 6s; opacity: 0.7; }
-.stars3 { background-size: 800px 400px; animation-duration: 8s; opacity: 0.5; }
-@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-.snowflake { position: fixed; color: #fff; font-size: 1em; top: -10%; animation: fall linear infinite; z-index: 1; pointer-events: none; opacity: 0.7; }
-@keyframes fall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
-.hidden { display: none !important; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #000; color: #fff;
+    overflow: hidden; height: 100vh; width: 100vw;
+  }
+  .sky { position: fixed; inset: 0; background: radial-gradient(ellipse at bottom, #1b2a4a 0%, #0a0e2a 50%, #000 100%); z-index: 0; }
+  .stars, .stars2, .stars3 { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 40px 70px, #fff, transparent), radial-gradient(1px 1px at 90px 40px, #fff, transparent), radial-gradient(2px 2px at 160px 120px, #fff, transparent); background-size: 400px 200px; animation: twinkle 4s infinite; }
+  .stars2 { background-size: 600px 300px; animation-duration: 6s; opacity: 0.7; }
+  .stars3 { background-size: 800px 400px; animation-duration: 8s; opacity: 0.5; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .snowflake { position: fixed; color: #fff; font-size: 1em; top: -10%; animation: fall linear infinite; z-index: 1; pointer-events: none; opacity: 0.7; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
+  .hidden { display: none !important; }
 
-.operator-screen { position: fixed; inset: 0; z-index: 50; padding: 20px; overflow-y: auto; background: linear-gradient(135deg, #1a1a2e, #16213e); }
-.op-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-.op-header h2 { color: #ffd700; font-size: 2em; text-shadow: 0 0 20px rgba(255,215,0,0.5); }
-.op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
-@media (max-width: 900px) { .op-grid { grid-template-columns: 1fr; } }
-.op-panel { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; }
-.op-panel h3 { color: #ffd700; margin-bottom: 15px; font-size: 1.3em; }
-.input-row { display: flex; gap: 10px; margin-bottom: 15px; }
-.op-input { flex: 1; padding: 15px; font-size: 1.1em; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; outline: none; }
-.op-input:focus { border-color: #ffd700; }
-.op-input.big { font-size: 1.3em; padding: 20px; }
-.btn { padding: 15px 30px; font-size: 1.1em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; color: #fff; }
-.add-btn { background: linear-gradient(135deg, #11998e, #38ef7d); }
-.add-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(56,239,125,0.4); }
-.upload-btn { background: linear-gradient(135deg, #667eea, #764ba2); width: 100%; padding: 18px; font-size: 1.2em; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.upload-btn:hover { transform: translateY(-2px); }
-.upload-btn.tree { background: linear-gradient(135deg, #11998e, #38ef7d); }
-.upload-btn.loaded { background: linear-gradient(135deg, #38ef7d, #11998e) !important; }
-.upload-btn .status-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.4); display: inline-block; }
-.upload-btn.loaded .status-dot { background: #fff; }
-.open-guest-btn { background: linear-gradient(135deg, #4facfe, #00f2fe); width: 100%; padding: 20px; font-size: 1.3em; margin-bottom: 15px; }
-.start-btn { width: 100%; padding: 30px; font-size: 2em; background: linear-gradient(135deg, #f093fb, #f5576c); margin-top: 20px; }
-.start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.reset-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #434343, #000); margin-top: 10px; }
-.status { margin-top: 15px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 10px; text-align: center; color: #aac; }
-.status.connected { color: #38ef7d; border: 1px solid #38ef7d; }
-.status.waiting { color: #feca57; border: 1px solid #feca57; }
-.counter { display: inline-block; padding: 5px 15px; background: rgba(255,215,0,0.2); border: 1px solid #ffd700; border-radius: 20px; color: #ffd700; font-weight: bold; margin-left: 10px; }
-.hint { font-size: 0.85em; color: #888; margin-top: 10px; font-style: italic; }
-.file-input { display: none; }
+  .operator-screen { position: fixed; inset: 0; z-index: 50; padding: 20px; overflow-y: auto; background: linear-gradient(135deg, #1a1a2e, #16213e); }
+  .op-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .op-header h2 { color: #ffd700; font-size: 2em; text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+  .op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { .op-grid { grid-template-columns: 1fr; } }
+  .op-panel { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; backdrop-filter: blur(10px); }
+  .op-panel h3 { color: #ffd700; margin-bottom: 15px; font-size: 1.3em; }
+  .input-row { display: flex; gap: 10px; margin-bottom: 15px; }
+  .op-input { flex: 1; padding: 15px; font-size: 1.1em; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; outline: none; transition: border-color 0.3s; }
+  .op-input:focus { border-color: #ffd700; }
+  .op-input.big { font-size: 1.3em; padding: 20px; }
+  .btn { padding: 15px 30px; font-size: 1.1em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; color: #fff; }
+  .add-btn { background: linear-gradient(135deg, #11998e, #38ef7d); }
+  .add-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(56,239,125,0.4); }
+  .upload-btn { background: linear-gradient(135deg, #667eea, #764ba2); width: 100%; padding: 18px; font-size: 1.2em; margin-bottom: 12px; box-shadow: 0 5px 20px rgba(102,126,234,0.4); display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .upload-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102,126,234,0.6); }
+  .upload-btn.tree { background: linear-gradient(135deg, #11998e, #38ef7d); }
+  .upload-btn.loaded { background: linear-gradient(135deg, #38ef7d, #11998e) !important; box-shadow: 0 0 20px rgba(56,239,125,0.6); }
+  .upload-btn .status-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.4); display: inline-block; }
+  .upload-btn.loaded .status-dot { background: #fff; box-shadow: 0 0 10px #fff; }
+  .open-guest-btn { background: linear-gradient(135deg, #4facfe, #00f2fe); width: 100%; padding: 20px; font-size: 1.3em; margin-bottom: 15px; }
+  .garland-btn { background: linear-gradient(135deg, #fa709a, #fee140); width: 100%; padding: 20px; font-size: 1.3em; margin-bottom: 15px; }
+  .garland-btn.active { background: linear-gradient(135deg, #fee140, #fa709a); box-shadow: 0 0 30px rgba(254,225,64,0.8); animation: garlandPulse 1s infinite; }
+  @keyframes garlandPulse { 0%, 100% { box-shadow: 0 0 30px rgba(254,225,64,0.8); } 50% { box-shadow: 0 0 50px rgba(250,112,154,1); } }
 
-.firebase-setup { background: rgba(255,193,7,0.15); border: 2px solid #ffc107; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
-.firebase-setup h3 { color: #ffc107; margin-bottom: 10px; }
-.firebase-setup ol { margin-left: 20px; color: #fff; line-height: 1.8; }
-.firebase-config-input { width: 100%; padding: 10px; margin-top: 10px; background: rgba(0,0,0,0.5); border: 1px solid #ffc107; border-radius: 8px; color: #fff; font-family: monospace; font-size: 0.85em; }
+  .firebase-setup { background: rgba(255,193,7,0.15); border: 2px solid #ffc107; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+  .firebase-setup h3 { color: #ffc107; margin-bottom: 10px; }
+  .firebase-setup ol { margin-left: 20px; color: #fff; line-height: 1.8; }
+  .firebase-setup code { background: rgba(0,0,0,0.5); padding: 3px 8px; border-radius: 5px; font-family: monospace; color: #38ef7d; }
+  .firebase-config-input { width: 100%; padding: 10px; margin-top: 10px; background: rgba(0,0,0,0.5); border: 1px solid #ffc107; border-radius: 8px; color: #fff; font-family: monospace; font-size: 0.85em; }
 
-.moderation-panel { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; margin-top: 20px; }
-.moderation-panel h3 { color: #ffd700; margin-bottom: 15px; }
-.auto-mod-toggle { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 10px; }
-.toggle-switch { position: relative; width: 50px; height: 26px; }
-.toggle-switch input { opacity: 0; width: 0; height: 0; }
-.toggle-slider { position: absolute; cursor: pointer; inset: 0; background: #555; border-radius: 26px; transition: 0.3s; }
-.toggle-slider:before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
-.toggle-switch input:checked + .toggle-slider { background: #38ef7d; }
-.toggle-switch input:checked + .toggle-slider:before { transform: translateX(24px); }
-.pending-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
-.pending-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(0,0,0,0.4); border-radius: 10px; border-left: 4px solid #feca57; }
-.pending-item .word-text { flex: 1; font-size: 1.1em; font-weight: bold; }
-.pending-item .word-author { font-size: 0.85em; color: #aaa; }
-.pending-item.bad-word { border-left-color: #ff4a4a; background: rgba(255,74,74,0.1); }
-.pending-item.bad-word .word-text { color: #ff4a4a; }
-.approve-btn { padding: 8px 15px; background: linear-gradient(135deg, #11998e, #38ef7d); border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
-.reject-btn { padding: 8px 15px; background: linear-gradient(135deg, #ff4a4a, #cc0000); border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
-.pending-empty { text-align: center; color: #888; padding: 20px; font-style: italic; }
-.badge { display: inline-block; padding: 3px 10px; background: #ff4a4a; border-radius: 10px; font-size: 0.75em; margin-left: 10px; }
+  .moderation-panel { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; margin-top: 20px; }
+  .moderation-panel h3 { color: #ffd700; margin-bottom: 15px; }
+  .auto-mod-toggle { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 10px; }
+  .toggle-switch { position: relative; width: 50px; height: 26px; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: #555; border-radius: 26px; transition: 0.3s; }
+  .toggle-slider:before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+  .toggle-switch input:checked + .toggle-slider { background: #38ef7d; }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(24px); }
+  .pending-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
+  .pending-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(0,0,0,0.4); border-radius: 10px; border-left: 4px solid #feca57; animation: slideIn 0.3s ease; }
+  @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .pending-item .word-text { flex: 1; font-size: 1.1em; font-weight: bold; }
+  .pending-item .word-author { font-size: 0.85em; color: #aaa; }
+  .pending-item.bad-word { border-left-color: #ff4a4a; background: rgba(255,74,74,0.1); }
+  .pending-item.bad-word .word-text { color: #ff4a4a; }
+  .approve-btn { padding: 8px 15px; background: linear-gradient(135deg, #11998e, #38ef7d); border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
+  .reject-btn { padding: 8px 15px; background: linear-gradient(135deg, #ff4a4a, #cc0000); border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
+  .pending-empty { text-align: center; color: #888; padding: 20px; font-style: italic; }
+  .badge { display: inline-block; padding: 3px 10px; background: #ff4a4a; border-radius: 10px; font-size: 0.75em; margin-left: 10px; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-.words-list { display: flex; flex-wrap: wrap; gap: 10px; min-height: 100px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px; max-height: 300px; overflow-y: auto; }
-.word-chip { padding: 10px 18px; border-radius: 25px; color: #fff; font-weight: bold; display: flex; align-items: center; gap: 10px; }
-.word-chip .remove { cursor: pointer; background: rgba(0,0,0,0.3); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .words-list { display: flex; flex-wrap: wrap; gap: 10px; min-height: 100px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px; max-height: 300px; overflow-y: auto; }
+  .word-chip { padding: 10px 18px; border-radius: 25px; color: #fff; font-weight: bold; display: flex; align-items: center; gap: 10px; animation: popIn 0.4s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+  @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .word-chip .remove { cursor: pointer; background: rgba(0,0,0,0.3); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .start-btn { width: 100%; padding: 30px; font-size: 2em; background: linear-gradient(135deg, #f093fb, #f5576c); margin-top: 20px; }
+  .start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .reset-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #434343, #000); margin-top: 10px; }
+  .status { margin-top: 15px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 10px; text-align: center; color: #aac; }
+  .status.connected { color: #38ef7d; border: 1px solid #38ef7d; }
+  .status.waiting { color: #feca57; border: 1px solid #feca57; }
+  .counter { display: inline-block; padding: 5px 15px; background: rgba(255,215,0,0.2); border: 1px solid #ffd700; border-radius: 20px; color: #ffd700; font-weight: bold; margin-left: 10px; }
+  .hint { font-size: 0.85em; color: #888; margin-top: 10px; font-style: italic; }
+  .file-input { display: none; }
 
-.guest-screen { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.room-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 80%, rgba(255,200,100,0.15) 0%, transparent 50%), linear-gradient(180deg, #1a0f0a 0%, #2a1810 30%, #1a0f0a 100%); background-size: cover; background-position: center; z-index: 0; }
-.tree-scene { position: relative; width: 100%; height: 100%; z-index: 1; display: flex; align-items: center; justify-content: center; }
-.tree-wrapper { position: relative; width: 500px; height: 700px; transition: transform 0.1s linear; }
-.tree-image { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 90%; height: 90%; object-fit: contain; pointer-events: none; z-index: 1; }
-.ball { position: absolute; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 0.7em; text-align: center; padding: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); animation: ballAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: inset -5px -5px 15px rgba(0,0,0,0.4), inset 5px 5px 15px rgba(255,255,255,0.3), 0 0 15px currentColor; word-break: break-word; line-height: 1.1; z-index: 10; }
-.ball::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; background: #c0c0c0; border-radius: 2px; }
-@keyframes ballAppear { 0% { transform: scale(0) translateY(-50px); opacity: 0; } 60% { transform: scale(1.2) translateY(0); } 100% { transform: scale(1) translateY(0); opacity: 1; } }
-.waiting-msg { position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%); color: #ffd700; font-size: 1.3em; text-align: center; z-index: 5; }
-.qr-overlay { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 15px; border: 2px solid #ffd700; z-index: 20; text-align: center; }
-.qr-overlay h4 { color: #ffd700; margin-bottom: 10px; font-size: 0.95em; }
-.qr-overlay p { color: #ccc; font-size: 0.8em; margin-top: 8px; }
-#qrcode { background: white; padding: 10px; border-radius: 8px; display: inline-block; }
+  .guest-screen { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .room-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 80%, rgba(255,200,100,0.15) 0%, transparent 50%), linear-gradient(180deg, #1a0f0a 0%, #2a1810 30%, #1a0f0a 100%); background-size: cover; background-position: center; z-index: 0; }
+  .tree-scene { position: relative; width: 100%; height: 100%; z-index: 1; display: flex; align-items: center; justify-content: center; }
+  .tree-wrapper { position: relative; width: 500px; height: 700px; transition: transform 0.1s linear; }
+  .tree-image { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 90%; height: 90%; object-fit: contain; filter: drop-shadow(0 0 20px rgba(0,255,100,0.3)); pointer-events: none; z-index: 1; }
+  .garland-light { position: absolute; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor, 0 0 16px currentColor; opacity: 0; z-index: 5; transition: opacity 0.3s; }
+  .garland-light.on { opacity: 1; animation: shimmer 2s infinite; }
+  @keyframes shimmer { 0% { opacity: 0.4; transform: scale(0.8); filter: hue-rotate(0deg); } 25% { opacity: 1; transform: scale(1.3); filter: hue-rotate(90deg); } 50% { opacity: 0.6; transform: scale(1); filter: hue-rotate(180deg); } 75% { opacity: 1; transform: scale(1.2); filter: hue-rotate(270deg); } 100% { opacity: 0.4; transform: scale(0.8); filter: hue-rotate(360deg); } }
+  .ball { position: absolute; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 0.7em; text-align: center; padding: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); animation: ballAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: inset -5px -5px 15px rgba(0,0,0,0.4), inset 5px 5px 15px rgba(255,255,255,0.3), 0 0 15px currentColor; word-break: break-word; line-height: 1.1; z-index: 10; }
+  .ball::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; background: #c0c0c0; border-radius: 2px; }
+  @keyframes ballAppear { 0% { transform: scale(0) translateY(-50px); opacity: 0; } 60% { transform: scale(1.2) translateY(0); } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+  .waiting-msg { position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%); color: #ffd700; font-size: 1.3em; text-align: center; animation: pulse 2s infinite; z-index: 5; }
+  .qr-overlay { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 15px; border: 2px solid #ffd700; z-index: 20; text-align: center; }
+  .qr-overlay h4 { color: #ffd700; margin-bottom: 10px; font-size: 0.95em; }
+  .qr-overlay p { color: #ccc; font-size: 0.8em; margin-top: 8px; }
+  #qrcode { background: white; padding: 10px; border-radius: 8px; display: inline-block; }
 
-.mobile-screen { position: fixed; inset: 0; z-index: 100; background: linear-gradient(135deg, #1a0033 0%, #0d001a 100%); overflow-y: auto; padding: 20px; }
-.mobile-container { max-width: 500px; margin: 0 auto; padding: 20px 0; }
-.mobile-header { text-align: center; margin-bottom: 30px; }
-.mobile-header h1 { font-size: 2em; color: #ffd700; text-shadow: 0 0 20px rgba(255,215,0,0.5); margin-bottom: 10px; }
-.mobile-header p { color: #aaa; font-size: 1.1em; }
-.mobile-form { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; margin-bottom: 20px; }
-.mobile-form label { display: block; color: #ffd700; margin-bottom: 10px; font-weight: bold; }
-.mobile-input { width: 100%; padding: 15px; font-size: 1.1em; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; outline: none; margin-bottom: 15px; }
-.mobile-input:focus { border-color: #ffd700; }
-.mobile-submit { width: 100%; padding: 18px; font-size: 1.2em; font-weight: bold; background: linear-gradient(135deg, #f093fb, #f5576c); border: none; border-radius: 12px; color: white; cursor: pointer; }
-.mobile-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-.mobile-message { padding: 15px; border-radius: 10px; text-align: center; margin-top: 15px; font-weight: bold; }
-.mobile-message.success { background: rgba(56,239,125,0.2); color: #38ef7d; border: 1px solid #38ef7d; }
-.mobile-message.error { background: rgba(255,74,74,0.2); color: #ff4a4a; border: 1px solid #ff4a4a; }
-.mobile-message.waiting { background: rgba(254,202,87,0.2); color: #feca57; border: 1px solid #feca57; }
-.mobile-rules { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 20px; }
-.mobile-rules h3 { color: #ffd700; margin-bottom: 10px; }
-.mobile-rules ul { list-style: none; color: #aaa; }
-.mobile-rules li { padding: 5px 0 5px 25px; position: relative; }
-.mobile-rules li:before { content: '✨'; position: absolute; left: 0; }
+  .mobile-screen { position: fixed; inset: 0; z-index: 100; background: linear-gradient(135deg, #1a0033 0%, #0d001a 100%); overflow-y: auto; padding: 20px; }
+  .mobile-container { max-width: 500px; margin: 0 auto; padding: 20px 0; }
+  .mobile-header { text-align: center; margin-bottom: 30px; }
+  .mobile-header h1 { font-size: 2em; color: #ffd700; text-shadow: 0 0 20px rgba(255,215,0,0.5); margin-bottom: 10px; }
+  .mobile-header p { color: #aaa; font-size: 1.1em; }
+  .mobile-form { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px; margin-bottom: 20px; }
+  .mobile-form label { display: block; color: #ffd700; margin-bottom: 10px; font-weight: bold; }
+  .mobile-input { width: 100%; padding: 15px; font-size: 1.1em; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; outline: none; margin-bottom: 15px; }
+  .mobile-input:focus { border-color: #ffd700; }
+  .mobile-submit { width: 100%; padding: 18px; font-size: 1.2em; font-weight: bold; background: linear-gradient(135deg, #f093fb, #f5576c); border: none; border-radius: 12px; color: white; cursor: pointer; }
+  .mobile-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .mobile-message { padding: 15px; border-radius: 10px; text-align: center; margin-top: 15px; font-weight: bold; }
+  .mobile-message.success { background: rgba(56,239,125,0.2); color: #38ef7d; border: 1px solid #38ef7d; }
+  .mobile-message.error { background: rgba(255,74,74,0.2); color: #ff4a4a; border: 1px solid #ff4a4a; }
+  .mobile-message.waiting { background: rgba(254,202,87,0.2); color: #feca57; border: 1px solid #feca57; }
+  .mobile-rules { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 20px; }
+  .mobile-rules h3 { color: #ffd700; margin-bottom: 10px; }
+  .mobile-rules ul { list-style: none; color: #aaa; }
+  .mobile-rules li { padding: 5px 0 5px 25px; position: relative; }
+  .mobile-rules li:before { content: '✨'; position: absolute; left: 0; }
 
-.explosion-canvas { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
-.final-message { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 300; padding: 40px; opacity: 0; pointer-events: none; transition: opacity 1s; }
-.final-message.show { opacity: 1; }
-.final-text { font-size: 6vw; font-weight: 900; text-align: center; color: #fff; text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6b00, 0 0 80px #ff0080; animation: glowPulse 2s infinite; line-height: 1.2; max-width: 90vw; }
-@keyframes glowPulse { 0%, 100% { text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6b00, 0 0 80px #ff0080; transform: scale(1); } 50% { text-shadow: 0 0 30px #ffd700, 0 0 60px #ff6b00, 0 0 120px #ff0080; transform: scale(1.03); } }
+  .explosion-canvas { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+  .final-message { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 300; padding: 40px; opacity: 0; pointer-events: none; transition: opacity 1s; }
+  .final-message.show { opacity: 1; }
+  .final-text { font-size: 6vw; font-weight: 900; text-align: center; color: #fff; text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6b00, 0 0 80px #ff0080; animation: glowPulse 2s infinite; line-height: 1.2; max-width: 90vw; }
+  @keyframes glowPulse { 0%, 100% { text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6b00, 0 0 80px #ff0080; transform: scale(1); } 50% { text-shadow: 0 0 30px #ffd700, 0 0 60px #ff6b00, 0 0 120px #ff0080; transform: scale(1.03); } }
 </style>
 </head>
 <body>
@@ -150,7 +161,7 @@ body {
       <p class="hint">Каждое слово станет новогодним шаром на ёлке</p>
 
       <div class="moderation-panel">
-        <h3>📥 Входящие фразы от гостей <span class="badge hidden" id="pendingBadge">0</span></h3>
+        <h3>📥 Входящие фразы <span class="badge hidden" id="pendingBadge">0</span></h3>
         <div class="auto-mod-toggle">
           <label class="toggle-switch">
             <input type="checkbox" id="autoModToggle" onchange="toggleAutoMod()">
@@ -176,7 +187,16 @@ body {
           <li>Project settings → Your apps → Web app → скопируйте конфиг</li>
           <li>Вставьте конфиг ниже и нажмите "Подключить"</li>
         </ol>
-        <textarea class="firebase-config-input" id="firebaseConfigInput" rows="8" placeholder='Вставьте сюда конфиг Firebase'></textarea>
+        <textarea class="firebase-config-input" id="firebaseConfigInput" rows="8" placeholder='Вставьте сюда конфиг Firebase, например:
+{
+  "apiKey": "...",
+  "authDomain": "...",
+  "databaseURL": "https://ВАШ-ПРОЕКТ-default-rtdb.firebaseio.com",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
         <button class="btn add-btn" style="width:100%; margin-top:10px;" onclick="saveFirebaseConfig()">🔗 Подключить Firebase</button>
         <p class="hint" style="margin-top:10px;">Конфиг сохраняется в вашем браузере</p>
       </div>
@@ -192,6 +212,7 @@ body {
       <input type="file" id="treeFileInput" class="file-input" accept="image/*" onchange="handleTreeUpload(event)">
 
       <button class="btn open-guest-btn" onclick="openGuestScreen()">🖥️ Открыть экран зрителей</button>
+      <button class="btn garland-btn" id="garlandBtn" onclick="toggleGarland()">💡 Включить гирлянду</button>
 
       <h3 style="margin-top: 20px;">✨ Финальная надпись</h3>
       <input type="text" class="op-input big" id="finalInput" placeholder="С Новым Годом!" maxlength="100">
@@ -210,6 +231,7 @@ body {
     <div class="tree-wrapper" id="treeWrapper">
       <img class="tree-image" id="treeImage" src="" alt="Ёлка">
       <div id="ballsContainer"></div>
+      <div id="garlandContainer"></div>
     </div>
     <div class="waiting-msg" id="waitingMsg">✨ Ожидание слов... ✨</div>
     <div class="qr-overlay" id="qrOverlay">
@@ -226,15 +248,7 @@ body {
       <h1>🎄 Добавь своё слово!</h1>
       <p>Твоя фраза появится на ёлке</p>
     </div>
-
-    <div class="firebase-setup" id="mobileFirebaseSetup" style="display:none;">
-      <h3>⚙️ Нужно подключить Firebase</h3>
-      <p style="color:#ccc; margin-bottom:10px;">Попросите оператора прислать конфиг Firebase</p>
-      <textarea class="firebase-config-input" id="mobileFirebaseConfigInput" rows="6" placeholder='Вставьте конфиг Firebase'></textarea>
-      <button class="btn add-btn" style="width:100%; margin-top:10px;" onclick="saveMobileFirebaseConfig()">🔗 Подключить</button>
-    </div>
-
-    <div class="mobile-form" id="mobileForm">
+    <div class="mobile-form">
       <label for="guestName">Твоё имя (необязательно)</label>
       <input type="text" class="mobile-input" id="guestName" placeholder="Как тебя зовут?" maxlength="20">
       <label for="guestWord">Твоё слово или пожелание</label>
@@ -242,7 +256,6 @@ body {
       <button class="mobile-submit" id="submitBtn" onclick="submitGuestWord()">🎁 Отправить на ёлку</button>
       <div class="mobile-message hidden" id="mobileMessage"></div>
     </div>
-
     <div class="mobile-rules">
       <h3>📋 Правила</h3>
       <ul>
@@ -260,87 +273,65 @@ body {
 </div>
 
 <script>
-// ===== FIREBASE =====
+// ===== FIREBASE КОНФИГ =====
 let firebaseConfig = null;
 let db = null;
 let firebaseConnected = false;
 
+// Загружаем сохранённый конфиг (без подключения — оно произойдёт ниже,
+// после определения режима и объявления всех переменных)
 try {
   const saved = localStorage.getItem('ny-firebase-config');
   if (saved) {
     firebaseConfig = JSON.parse(saved);
-    initFirebase();
   }
 } catch(e) {}
 
 function saveFirebaseConfig() {
   const input = document.getElementById('firebaseConfigInput').value.trim();
-  if (!input) { alert('Вставьте конфиг Firebase!'); return; }
+  if (!input) {
+    alert('Вставьте конфиг Firebase!');
+    return;
+  }
   try {
     firebaseConfig = JSON.parse(input);
     localStorage.setItem('ny-firebase-config', input);
     initFirebase();
     alert('✅ Firebase подключён!');
   } catch(e) {
-    alert('❌ Ошибка в формате JSON');
-  }
-}
-
-function saveMobileFirebaseConfig() {
-  const input = document.getElementById('mobileFirebaseConfigInput').value.trim();
-  if (!input) { alert('Вставьте конфиг Firebase!'); return; }
-  try {
-    firebaseConfig = JSON.parse(input);
-    localStorage.setItem('ny-firebase-config', input);
-    initFirebase();
-    document.getElementById('mobileFirebaseSetup').style.display = 'none';
-    document.getElementById('mobileForm').style.display = 'block';
-    alert('✅ Firebase подключён! Теперь можно отправлять слова.');
-  } catch(e) {
-    alert('❌ Ошибка в формате JSON');
+    alert('❌ Ошибка в формате JSON. Проверьте конфиг.');
   }
 }
 
 function initFirebase() {
   if (!firebaseConfig) return;
   try {
-    if (firebase.apps.length === 0) {
-      firebase.initializeApp(firebaseConfig);
-    }
+    firebase.initializeApp(firebaseConfig);
     db = firebase.database();
     firebaseConnected = true;
-    
-    const statusEl = document.getElementById('status');
-    if (statusEl) {
-      statusEl.textContent = '✅ Firebase подключён';
-      statusEl.className = 'status connected';
-    }
-    
-    const setupEl = document.getElementById('firebaseSetup');
-    if (setupEl) setupEl.style.display = 'none';
-    
-    // На мобильной странице
-    const mobileSetup = document.getElementById('mobileFirebaseSetup');
-    const mobileForm = document.getElementById('mobileForm');
-    if (mobileSetup) mobileSetup.style.display = 'none';
-    if (mobileForm) mobileForm.style.display = 'block';
-    
+    document.getElementById('status').textContent = '✅ Firebase подключён';
+    document.getElementById('status').className = 'status connected';
+    document.getElementById('firebaseSetup').style.display = 'none';
+
+    // Слушаем изменения в базе
     setupFirebaseListeners();
   } catch(e) {
     console.error('Firebase error:', e);
-    const statusEl = document.getElementById('status');
-    if (statusEl) statusEl.textContent = '❌ Ошибка подключения Firebase';
+    document.getElementById('status').textContent = '❌ Ошибка подключения Firebase';
   }
 }
 
 // ===== ДАННЫЕ =====
+const DEFAULT_TREE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 700"><rect x="185" y="620" width="30" height="60" fill="#4a2511"/><polygon points="200,100 50,620 350,620" fill="#0d5c2a"/><polygon points="200,150 70,580 330,580" fill="#0f6b30"/><polygon points="200,200 90,540 310,540" fill="#117a36"/><polygon points="200,250 110,500 290,500" fill="#138a3c"/><polygon points="200,300 130,460 270,460" fill="#159942"/><polygon points="200,350 150,420 250,420" fill="#17a848"/><polygon points="200,400 170,380 230,380" fill="#19b74e"/><polygon points="200,50 210,75 235,75 215,90 222,115 200,100 178,115 185,90 165,75 190,75" fill="#ffd700"/></svg>`)}`;
+
 let words = [];
 let pendingWords = [];
 let isStarted = false;
+let garlandOn = false;
 let autoModEnabled = false;
 let currentMode = 'operator';
 
-const badWords = ['мат', 'блядь', 'хуй', 'пизда', 'ебать', 'сука', 'говно', 'fuck', 'shit', 'дурак', 'идиот'];
+const badWords = ['мат', 'блядь', 'блять', 'хуй', 'хуйня', 'пизда', 'пиздец', 'ебать', 'ебал', 'сука', 'сучка', 'говно', 'дерьмо', 'мудак', 'пидор', 'fuck', 'shit', 'bitch', 'дурак', 'идиот', 'тупой', 'урод'];
 
 const ballPositions = [
   {x:200,y:150},{x:160,y:180},{x:240,y:180},{x:140,y:220},{x:200,y:210},{x:260,y:220},
@@ -356,15 +347,14 @@ const ballColors = [
   ['#ea80fc','#6a1b9a'],['#b2ff59','#33691e'],['#ffab40','#e65100'],['#18ffff','#006064']
 ];
 
-// ===== СНЕЖИНКИ =====
 function createSnowflakes() {
-  const flakes = ['❄','❅','❆','✦','❋'];
-  for (let i = 0; i < 50; i++) {
+  const flakes = ['❄','❅','❆','✦'];
+  for (let i = 0; i < 40; i++) {
     const sf = document.createElement('div');
     sf.className = 'snowflake';
     sf.textContent = flakes[Math.floor(Math.random() * flakes.length)];
     sf.style.left = Math.random() * 100 + '%';
-    sf.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
+    sf.style.fontSize = (Math.random() * 1.2 + 0.5) + 'em';
     sf.style.animationDuration = (Math.random() * 10 + 8) + 's';
     sf.style.animationDelay = Math.random() * 10 + 's';
     sf.style.opacity = Math.random() * 0.6 + 0.3;
@@ -373,7 +363,7 @@ function createSnowflakes() {
 }
 createSnowflakes();
 
-// ===== ОПРЕДЕЛЕНИЕ РЕЖИМА =====
+// Определяем режим
 const hash = window.location.hash;
 if (hash === '#guest') {
   currentMode = 'guest';
@@ -390,13 +380,21 @@ if (hash === '#guest') {
   initOperatorMode();
 }
 
+// Подключаем Firebase ПОСЛЕ того, как определён режим и объявлены переменные
+if (firebaseConfig) {
+  initFirebase();
+}
+
 // ===== FIREBASE LISTENERS =====
 function setupFirebaseListeners() {
   if (!db) return;
-  
+
+  // Слушаем слова на ёлке
   db.ref('words').on('value', (snapshot) => {
     const data = snapshot.val() || {};
-    words = Object.values(data).sort((a, b) => a.index - b.index);
+    words = Object.entries(data)
+      .map(([key, val]) => Object.assign({}, val, { firebaseKey: key }))
+      .sort((a, b) => a.index - b.index);
     if (currentMode === 'guest') {
       renderAllBalls();
     } else if (currentMode === 'operator') {
@@ -404,19 +402,24 @@ function setupFirebaseListeners() {
       document.getElementById('wordCounter').textContent = words.length + ' слов';
       document.getElementById('startBtn').disabled = words.length === 0;
     }
-  });
-  
+  }, (e) => console.error('Слушатель words:', e.message));
+
+  // Слушаем pending words (на модерации)
   db.ref('pending').on('value', (snapshot) => {
     const data = snapshot.val() || {};
-    pendingWords = Object.values(data).sort((a, b) => a.timestamp - b.timestamp);
+    pendingWords = Object.entries(data)
+      .map(([key, val]) => Object.assign({}, val, { firebaseKey: key }))
+      .sort((a, b) => a.timestamp - b.timestamp);
     if (currentMode === 'operator') {
       renderPendingList();
     }
-  });
-  
+  }, (e) => console.error('Слушатель pending:', e.message));
+
+  // Слушаем команды (гирлянда, старт, сброс)
   db.ref('commands').on('value', (snapshot) => {
     const data = snapshot.val() || {};
     if (currentMode === 'guest') {
+      if (data.garland !== undefined) setGarlandState(data.garland);
       if (data.start) {
         startAnimation(data.finalMessage || 'С Новым Годом!');
         db.ref('commands/start').set(false);
@@ -426,43 +429,64 @@ function setupFirebaseListeners() {
         db.ref('commands/reset').set(false);
       }
     }
-  });
-  
+  }, (e) => console.error('Слушатель commands:', e.message));
+
+  // Слушаем ассеты (фон, ёлка)
   db.ref('assets').on('value', (snapshot) => {
     const data = snapshot.val() || {};
     if (currentMode === 'guest') {
-      if (data.bg) document.getElementById('roomBg').style.backgroundImage = `url('${data.bg}')`;
-      if (data.tree) document.getElementById('treeImage').src = data.tree;
+      if (data.bg) {
+        document.getElementById('roomBg').style.backgroundImage = `url('${data.bg}')`;
+      }
+      if (data.tree) {
+        document.getElementById('treeImage').src = data.tree;
+      }
     } else if (currentMode === 'operator') {
       if (data.bg) updateUploadButtonState('bgUploadBtn', true);
       if (data.tree) updateUploadButtonState('treeUploadBtn', true);
     }
-  });
+  }, (e) => console.error('Слушатель assets:', e.message));
+
+  // Слушаем ответы для мобильных
+  if (currentMode === 'mobile') {
+    db.ref('mobileResponses').on('child_added', (snapshot) => {
+      const data = snapshot.val();
+      if (data.type === 'approved') {
+        showMobileMessage('✅ Твоё слово одобрено и добавлено на ёлку!', 'success');
+      } else if (data.type === 'rejected') {
+        showMobileMessage('❌ Слово не прошло модерацию.', 'error');
+      } else if (data.type === 'pending') {
+        showMobileMessage('⏳ Слово отправлено на модерацию. Жди!', 'waiting');
+      }
+    });
+  }
 }
 
 function initOperatorMode() {
   document.getElementById('wordInput').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addWord();
   });
+
+  // Загружаем ассеты из Firebase
+  if (db) {
+    db.ref('assets').once('value').then((snapshot) => {
+      const data = snapshot.val() || {};
+      if (data.bg) updateUploadButtonState('bgUploadBtn', true);
+      if (data.tree) updateUploadButtonState('treeUploadBtn', true);
+    });
+  }
 }
 
 function initGuestMode() {
+  loadGuestAssets();
   generateQR();
+  createGarland();
 }
 
 function initMobileMode() {
   document.getElementById('guestWord').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') submitGuestWord();
   });
-  
-  // Проверяем Firebase
-  if (!firebaseConnected) {
-    document.getElementById('mobileFirebaseSetup').style.display = 'block';
-    document.getElementById('mobileForm').style.display = 'none';
-  } else {
-    document.getElementById('mobileFirebaseSetup').style.display = 'none';
-    document.getElementById('mobileForm').style.display = 'block';
-  }
 }
 
 function generateQR() {
@@ -471,10 +495,29 @@ function generateQR() {
   const baseUrl = window.location.href.split('#')[0];
   const mobileUrl = baseUrl + '#mobile';
   try {
-    new QRCode(qrContainer, { text: mobileUrl, width: 120, height: 120 });
+    new QRCode(qrContainer, { text: mobileUrl, width: 120, height: 120, colorDark: '#000000', colorLight: '#ffffff' });
   } catch(e) {
     qrContainer.innerHTML = '<p style="color:red;">Ошибка QR</p>';
   }
+}
+
+// ===== FIREBASE ЗАПИСИ =====
+function fbPush(path, data) {
+  if (!db) {
+    alert('Firebase не подключён! Настройте конфиг.');
+    return null;
+  }
+  return db.ref(path).push(data);
+}
+
+function fbSet(path, data) {
+  if (!db) return;
+  db.ref(path).set(data);
+}
+
+function fbRemove(path) {
+  if (!db) return;
+  db.ref(path).remove();
 }
 
 // ===== МОДЕРАЦИЯ =====
@@ -483,119 +526,107 @@ function containsBadWord(text) {
   return badWords.some(bad => lower.includes(bad));
 }
 
-function handleGuestWord(word, author) {
+function handleGuestWord(word, author, mobileId) {
   const isBad = containsBadWord(word);
   const pendingItem = {
     word: word,
     author: author || 'Аноним',
     isBad: isBad,
-    timestamp: Date.now()
+    timestamp: Date.now(),
+    mobileId: mobileId
   };
-  
-  if (!db) {
-    showMobileMessage('❌ Firebase не подключён! Попросите оператора прислать конфиг.', 'error');
-    return;
-  }
-  
-  db.ref('pending').push(pendingItem);
-  
+
+  const ref = fbPush('pending', pendingItem);
+  if (!ref) return;
+
   if (autoModEnabled && !isBad) {
-    setTimeout(() => {
-      db.ref('pending').once('value').then(snap => {
-        const data = snap.val() || {};
-        Object.entries(data).forEach(([k, v]) => {
-          if (v.word === word && v.timestamp === pendingItem.timestamp) {
-            approveWordByKey(k);
-          }
-        });
-      });
-    }, 500);
+    // Автомодерация — одобряем по известному ключу записи
+    approveWordByKey(ref.key);
   } else {
-    showMobileMessage('⏳ Слово отправлено на модерацию. Жди!', 'waiting');
+    // Уведомляем гостя
+    if (mobileId) {
+      fbPush('mobileResponses', { type: 'pending', mobileId: mobileId, timestamp: Date.now() });
+    }
   }
 }
 
 function approveWordByKey(key) {
-  if (!db) return;
+  if (!key || !db) return;
   db.ref('pending/' + key).once('value').then(snap => {
     const item = snap.val();
     if (!item) return;
-    
+
+    // Добавляем слово
     const index = words.length;
     const color = ballColors[index % ballColors.length];
-    db.ref('words').push({
+    fbPush('words', {
       word: item.word,
       index: index,
       color: color,
       timestamp: Date.now()
     });
-    
+
+    // Удаляем из pending
     db.ref('pending/' + key).remove();
+
+    // Уведомляем гостя
+    if (item.mobileId) {
+      fbPush('mobileResponses', { type: 'approved', mobileId: item.mobileId, timestamp: Date.now() });
+    }
   });
 }
 
 function rejectWordByKey(key) {
-  if (!db) return;
-  db.ref('pending/' + key).remove();
+  if (!key || !db) return;
+  db.ref('pending/' + key).once('value').then(snap => {
+    const item = snap.val();
+    if (item && item.mobileId) {
+      fbPush('mobileResponses', { type: 'rejected', mobileId: item.mobileId, timestamp: Date.now() });
+    }
+    db.ref('pending/' + key).remove();
+  });
 }
 
 function renderPendingList() {
   const list = document.getElementById('pendingList');
   const badge = document.getElementById('pendingBadge');
-  
+
   if (pendingWords.length === 0) {
     list.innerHTML = '<div class="pending-empty">Ожидание фраз от гостей...</div>';
     badge.classList.add('hidden');
     return;
   }
-  
+
   badge.textContent = pendingWords.length;
   badge.classList.remove('hidden');
-  
+
   list.innerHTML = '';
   pendingWords.forEach(item => {
     const div = document.createElement('div');
     div.className = 'pending-item' + (item.isBad ? ' bad-word' : '');
     div.innerHTML = `
       <div style="flex:1;">
-        <div class="word-text">${item.word}</div>
-        <div class="word-author">👤 ${item.author} • ${new Date(item.timestamp).toLocaleTimeString()}${item.isBad ? ' ⚠️' : ''}</div>
+        <div class="word-text">${escapeHtml(item.word)}</div>
+        <div class="word-author">👤 ${escapeHtml(item.author)} • ${new Date(item.timestamp).toLocaleTimeString()}${item.isBad ? ' ⚠️' : ''}</div>
       </div>
       <button class="approve-btn">✅</button>
       <button class="reject-btn">❌</button>
     `;
-    
-    div.querySelector('.approve-btn').onclick = () => {
-      db.ref('pending').once('value').then(snap => {
-        const data = snap.val() || {};
-        Object.entries(data).forEach(([k, v]) => {
-          if (v.timestamp === item.timestamp && v.word === item.word) {
-            approveWordByKey(k);
-          }
-        });
-      });
-    };
-    
-    div.querySelector('.reject-btn').onclick = () => {
-      db.ref('pending').once('value').then(snap => {
-        const data = snap.val() || {};
-        Object.entries(data).forEach(([k, v]) => {
-          if (v.timestamp === item.timestamp && v.word === item.word) {
-            rejectWordByKey(k);
-          }
-        });
-      });
-    };
-    
+    div.querySelector('.approve-btn').onclick = () => approveWordByKey(item.firebaseKey);
+    div.querySelector('.reject-btn').onclick = () => rejectWordByKey(item.firebaseKey);
     list.appendChild(div);
   });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function toggleAutoMod() {
   autoModEnabled = document.getElementById('autoModToggle').checked;
 }
 
-// ===== ОПЕРАТОР: ДОБАВЛЕНИЕ СЛОВ (сразу на ёлку) =====
+// ===== ОПЕРАТОР: ДОБАВЛЕНИЕ СЛОВ =====
 function addWord() {
   const input = document.getElementById('wordInput');
   const word = input.value.trim();
@@ -604,30 +635,32 @@ function addWord() {
     alert('Максимум ' + ballPositions.length + ' слов!');
     return;
   }
-  
-  if (!db) {
-    alert('Firebase не подключён! Настройте конфиг.');
-    return;
-  }
-  
+
   const index = words.length;
   const color = ballColors[index % ballColors.length];
-  db.ref('words').push({ word: word, index: index, color: color, timestamp: Date.now() });
-  
+  fbPush('words', { word: word, index: index, color: color, timestamp: Date.now() });
+
   input.value = '';
   input.focus();
 }
 
 function removeWord(index) {
   if (!db) return;
-  db.ref('words').once('value').then(snap => {
-    const data = snap.val() || {};
-    Object.entries(data).forEach(([key, val]) => {
-      if (val.index === index) {
-        db.ref('words/' + key).remove();
-      }
+  // Удаляем слово по ключу из Firebase
+  const item = words.find(w => w.index === index);
+  if (item && item.firebaseKey) {
+    db.ref('words/' + item.firebaseKey).remove();
+  }
+  // Перенумеровываем оставшиеся
+  setTimeout(() => {
+    db.ref('words').once('value').then(snap => {
+      const data = snap.val() || {};
+      const entries = Object.entries(data).sort((a, b) => (a[1].index || 0) - (b[1].index || 0));
+      entries.forEach(([key, val], i) => {
+        if (val.index !== i) db.ref('words/' + key).update({ index: i });
+      });
     });
-  });
+  }, 400);
 }
 
 function renderWordsList() {
@@ -641,7 +674,15 @@ function renderWordsList() {
     const chip = document.createElement('div');
     chip.className = 'word-chip';
     chip.style.background = `linear-gradient(135deg, ${w.color[0]}, ${w.color[1]})`;
-    chip.innerHTML = `<span>${w.word}</span><span class="remove" onclick="removeWord(${i})">✕</span>`;
+    const span = document.createElement('span');
+    span.textContent = w.word;
+    const remove = document.createElement('span');
+    remove.className = 'remove';
+    remove.textContent = '✕';
+    const idx = w.index;
+    remove.onclick = () => removeWord(idx);
+    chip.appendChild(span);
+    chip.appendChild(remove);
     list.appendChild(chip);
   });
 }
@@ -670,12 +711,13 @@ function resetAll() {
   if (db) {
     db.ref('words').remove();
     db.ref('pending').remove();
-    db.ref('commands').set({ start: false, reset: true, finalMessage: '' });
+    db.ref('commands').set({ garland: false, start: false, reset: true, finalMessage: '' });
   }
   words = [];
   pendingWords = [];
   document.getElementById('wordInput').value = '';
   document.getElementById('finalInput').value = '';
+  if (garlandOn) toggleGarland();
 }
 
 // ===== МОБИЛЬНАЯ СТРАНИЦА =====
@@ -683,18 +725,20 @@ function submitGuestWord() {
   const wordInput = document.getElementById('guestWord');
   const nameInput = document.getElementById('guestName');
   const submitBtn = document.getElementById('submitBtn');
-  
+
   const word = wordInput.value.trim();
   const author = nameInput.value.trim();
-  
+
   if (!word) { showMobileMessage('⚠️ Введи слово!', 'error'); return; }
   if (word.length > 20) { showMobileMessage('⚠️ Максимум 20 символов!', 'error'); return; }
-  
+  if (!db) { showMobileMessage('❌ Firebase не подключён!', 'error'); return; }
+
   submitBtn.disabled = true;
   submitBtn.textContent = '⏳ Отправка...';
-  
-  handleGuestWord(word, author);
-  
+
+  const mobileId = 'mob_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  handleGuestWord(word, author, mobileId);
+
   wordInput.value = '';
   nameInput.value = '';
   submitBtn.disabled = false;
@@ -716,7 +760,7 @@ function handleBgUpload(event) {
   if (file.size > 8 * 1024 * 1024) { alert('Файл слишком большой! Максимум 8MB.'); return; }
   const reader = new FileReader();
   reader.onload = (e) => {
-    if (db) db.ref('assets/bg').set(e.target.result);
+    fbSet('assets/bg', e.target.result);
     updateUploadButtonState('bgUploadBtn', true);
   };
   reader.readAsDataURL(file);
@@ -729,7 +773,7 @@ function handleTreeUpload(event) {
   if (file.size > 8 * 1024 * 1024) { alert('Файл слишком большой! Максимум 8MB.'); return; }
   const reader = new FileReader();
   reader.onload = (e) => {
-    if (db) db.ref('assets/tree').set(e.target.result);
+    fbSet('assets/tree', e.target.result);
     updateUploadButtonState('treeUploadBtn', true);
   };
   reader.readAsDataURL(file);
@@ -743,19 +787,72 @@ function updateUploadButtonState(btnId, hasAsset) {
   else btn.classList.remove('loaded');
 }
 
+function loadGuestAssets() {
+  const treeImg = document.getElementById('treeImage');
+  treeImg.src = DEFAULT_TREE_SVG;
+  treeImg.style.display = 'block';
+}
+
 function openGuestScreen() {
   const baseUrl = window.location.href.split('#')[0];
   const guestUrl = baseUrl + '#guest';
   window.open(guestUrl, '_blank', 'width=1200,height=800');
 }
 
+function toggleGarland() {
+  garlandOn = !garlandOn;
+  const btn = document.getElementById('garlandBtn');
+  btn.textContent = garlandOn ? '💡 Выключить гирлянду' : '💡 Включить гирлянду';
+  if (garlandOn) btn.classList.add('active');
+  else btn.classList.remove('active');
+  fbSet('commands/garland', garlandOn);
+}
+
+function setGarlandState(on) {
+  garlandOn = on;
+  const btn = document.getElementById('garlandBtn');
+  if (btn) {
+    btn.textContent = on ? '💡 Выключить гирлянду' : '💡 Включить гирлянду';
+    if (on) btn.classList.add('active');
+    else btn.classList.remove('active');
+  }
+  const lights = document.querySelectorAll('.garland-light');
+  lights.forEach((light, i) => {
+    if (on) {
+      light.classList.add('on');
+      light.style.animationDelay = (i * 0.15) + 's';
+    } else {
+      light.classList.remove('on');
+    }
+  });
+}
+
 function startShow() {
   if (words.length === 0) return;
   const finalMessage = document.getElementById('finalInput').value.trim() || 'С Новым Годом!';
-  if (db) {
-    db.ref('commands/start').set(true);
-    db.ref('commands/finalMessage').set(finalMessage);
-  }
+  fbSet('commands/finalMessage', finalMessage);
+  fbSet('commands/start', true);
+}
+
+function createGarland() {
+  const container = document.getElementById('garlandContainer');
+  container.innerHTML = '';
+  const colors = ['#ff0000','#ffdd00','#00ff00','#00aaff','#ff00ff','#ff8800','#ff69b4','#00ffff'];
+  const points = [];
+  for (let i = 0; i < 10; i++) { const t = i/9; points.push({x:130+t*140, y:210-Math.abs(t-0.5)*20}); }
+  for (let i = 0; i < 12; i++) { const t = i/11; points.push({x:110+t*180, y:310-Math.abs(t-0.5)*20}); }
+  for (let i = 0; i < 14; i++) { const t = i/13; points.push({x:90+t*220, y:430-Math.abs(t-0.5)*20}); }
+  for (let i = 0; i < 16; i++) { const t = i/15; points.push({x:70+t*260, y:530-Math.abs(t-0.5)*20}); }
+  points.forEach((p, i) => {
+    const light = document.createElement('div');
+    light.className = 'garland-light';
+    const color = colors[i % colors.length];
+    light.style.background = color;
+    light.style.color = color;
+    light.style.left = (p.x/400*100) + '%';
+    light.style.top = (p.y/600*100) + '%';
+    container.appendChild(light);
+  });
 }
 
 function resetGuestScreen() {
@@ -765,6 +862,7 @@ function resetGuestScreen() {
   document.getElementById('treeWrapper').style.transform = '';
   document.getElementById('treeWrapper').style.opacity = '1';
   document.getElementById('explosionCanvas').classList.add('hidden');
+  setGarlandState(false);
 }
 
 function startAnimation(finalMessage) {
