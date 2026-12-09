@@ -15,7 +15,7 @@ body {
   overflow: hidden; height: 100vh; width: 100vw;
 }
 .sky { position: fixed; inset: 0; background: radial-gradient(ellipse at bottom, #1b2a4a 0%, #0a0e2a 50%, #000 100%); z-index: 0; }
-.stars, .stars2, .stars3 { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 40px 70px, #fff, transparent); background-size: 400px 200px; animation: twinkle 4s infinite; }
+.stars, .stars2, .stars3 { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 40px 70px, #fff, transparent), radial-gradient(1px 1px at 90px 40px, #fff, transparent), radial-gradient(2px 2px at 160px 120px, #fff, transparent); background-size: 400px 200px; animation: twinkle 4s infinite; }
 .stars2 { background-size: 600px 300px; animation-duration: 6s; opacity: 0.7; }
 .stars3 { background-size: 800px 400px; animation-duration: 8s; opacity: 0.5; }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
@@ -44,9 +44,15 @@ body {
 .upload-btn .status-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.4); display: inline-block; }
 .upload-btn.loaded .status-dot { background: #fff; }
 .open-guest-btn { background: linear-gradient(135deg, #4facfe, #00f2fe); width: 100%; padding: 20px; font-size: 1.3em; margin-bottom: 15px; }
-.garland-btn { background: linear-gradient(135deg, #fa709a, #fee140); width: 100%; padding: 20px; font-size: 1.3em; margin-bottom: 15px; }
-.garland-btn.active { background: linear-gradient(135deg, #fee140, #fa709a); box-shadow: 0 0 30px rgba(254,225,64,0.8); animation: garlandPulse 1s infinite; }
-@keyframes garlandPulse { 0%, 100% { box-shadow: 0 0 30px rgba(254,225,64,0.8); } 50% { box-shadow: 0 0 50px rgba(250,112,154,1); } }
+.start-btn { width: 100%; padding: 30px; font-size: 2em; background: linear-gradient(135deg, #f093fb, #f5576c); margin-top: 20px; }
+.start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.reset-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #434343, #000); margin-top: 10px; }
+.status { margin-top: 15px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 10px; text-align: center; color: #aac; }
+.status.connected { color: #38ef7d; border: 1px solid #38ef7d; }
+.status.waiting { color: #feca57; border: 1px solid #feca57; }
+.counter { display: inline-block; padding: 5px 15px; background: rgba(255,215,0,0.2); border: 1px solid #ffd700; border-radius: 20px; color: #ffd700; font-weight: bold; margin-left: 10px; }
+.hint { font-size: 0.85em; color: #888; margin-top: 10px; font-style: italic; }
+.file-input { display: none; }
 
 .firebase-setup { background: rgba(255,193,7,0.15); border: 2px solid #ffc107; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
 .firebase-setup h3 { color: #ffc107; margin-bottom: 10px; }
@@ -76,24 +82,12 @@ body {
 .words-list { display: flex; flex-wrap: wrap; gap: 10px; min-height: 100px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px; max-height: 300px; overflow-y: auto; }
 .word-chip { padding: 10px 18px; border-radius: 25px; color: #fff; font-weight: bold; display: flex; align-items: center; gap: 10px; }
 .word-chip .remove { cursor: pointer; background: rgba(0,0,0,0.3); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.start-btn { width: 100%; padding: 30px; font-size: 2em; background: linear-gradient(135deg, #f093fb, #f5576c); margin-top: 20px; }
-.start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.reset-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #434343, #000); margin-top: 10px; }
-.status { margin-top: 15px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 10px; text-align: center; color: #aac; }
-.status.connected { color: #38ef7d; border: 1px solid #38ef7d; }
-.status.waiting { color: #feca57; border: 1px solid #feca57; }
-.counter { display: inline-block; padding: 5px 15px; background: rgba(255,215,0,0.2); border: 1px solid #ffd700; border-radius: 20px; color: #ffd700; font-weight: bold; margin-left: 10px; }
-.hint { font-size: 0.85em; color: #888; margin-top: 10px; font-style: italic; }
-.file-input { display: none; }
 
 .guest-screen { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .room-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 80%, rgba(255,200,100,0.15) 0%, transparent 50%), linear-gradient(180deg, #1a0f0a 0%, #2a1810 30%, #1a0f0a 100%); background-size: cover; background-position: center; z-index: 0; }
 .tree-scene { position: relative; width: 100%; height: 100%; z-index: 1; display: flex; align-items: center; justify-content: center; }
 .tree-wrapper { position: relative; width: 500px; height: 700px; transition: transform 0.1s linear; }
 .tree-image { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 90%; height: 90%; object-fit: contain; pointer-events: none; z-index: 1; }
-.garland-light { position: absolute; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor, 0 0 16px currentColor; opacity: 0; z-index: 5; transition: opacity 0.3s; }
-.garland-light.on { opacity: 1; animation: shimmer 2s infinite; }
-@keyframes shimmer { 0% { opacity: 0.4; transform: scale(0.8); filter: hue-rotate(0deg); } 25% { opacity: 1; transform: scale(1.3); filter: hue-rotate(90deg); } 50% { opacity: 0.6; transform: scale(1); filter: hue-rotate(180deg); } 75% { opacity: 1; transform: scale(1.2); filter: hue-rotate(270deg); } 100% { opacity: 0.4; transform: scale(0.8); filter: hue-rotate(360deg); } }
 .ball { position: absolute; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 0.7em; text-align: center; padding: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); animation: ballAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: inset -5px -5px 15px rgba(0,0,0,0.4), inset 5px 5px 15px rgba(255,255,255,0.3), 0 0 15px currentColor; word-break: break-word; line-height: 1.1; z-index: 10; }
 .ball::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; background: #c0c0c0; border-radius: 2px; }
 @keyframes ballAppear { 0% { transform: scale(0) translateY(-50px); opacity: 0; } 60% { transform: scale(1.2) translateY(0); } 100% { transform: scale(1) translateY(0); opacity: 1; } }
@@ -156,7 +150,7 @@ body {
       <p class="hint">Каждое слово станет новогодним шаром на ёлке</p>
 
       <div class="moderation-panel">
-        <h3>📥 Входящие фразы <span class="badge hidden" id="pendingBadge">0</span></h3>
+        <h3>📥 Входящие фразы от гостей <span class="badge hidden" id="pendingBadge">0</span></h3>
         <div class="auto-mod-toggle">
           <label class="toggle-switch">
             <input type="checkbox" id="autoModToggle" onchange="toggleAutoMod()">
@@ -198,7 +192,6 @@ body {
       <input type="file" id="treeFileInput" class="file-input" accept="image/*" onchange="handleTreeUpload(event)">
 
       <button class="btn open-guest-btn" onclick="openGuestScreen()">🖥️ Открыть экран зрителей</button>
-      <button class="btn garland-btn" id="garlandBtn" onclick="toggleGarland()">💡 Включить гирлянду</button>
 
       <h3 style="margin-top: 20px;">✨ Финальная надпись</h3>
       <input type="text" class="op-input big" id="finalInput" placeholder="С Новым Годом!" maxlength="100">
@@ -217,7 +210,6 @@ body {
     <div class="tree-wrapper" id="treeWrapper">
       <img class="tree-image" id="treeImage" src="" alt="Ёлка">
       <div id="ballsContainer"></div>
-      <div id="garlandContainer"></div>
     </div>
     <div class="waiting-msg" id="waitingMsg">✨ Ожидание слов... ✨</div>
     <div class="qr-overlay" id="qrOverlay">
@@ -234,7 +226,15 @@ body {
       <h1>🎄 Добавь своё слово!</h1>
       <p>Твоя фраза появится на ёлке</p>
     </div>
-    <div class="mobile-form">
+
+    <div class="firebase-setup" id="mobileFirebaseSetup" style="display:none;">
+      <h3>⚙️ Нужно подключить Firebase</h3>
+      <p style="color:#ccc; margin-bottom:10px;">Попросите оператора прислать конфиг Firebase</p>
+      <textarea class="firebase-config-input" id="mobileFirebaseConfigInput" rows="6" placeholder='Вставьте конфиг Firebase'></textarea>
+      <button class="btn add-btn" style="width:100%; margin-top:10px;" onclick="saveMobileFirebaseConfig()">🔗 Подключить</button>
+    </div>
+
+    <div class="mobile-form" id="mobileForm">
       <label for="guestName">Твоё имя (необязательно)</label>
       <input type="text" class="mobile-input" id="guestName" placeholder="Как тебя зовут?" maxlength="20">
       <label for="guestWord">Твоё слово или пожелание</label>
@@ -242,6 +242,7 @@ body {
       <button class="mobile-submit" id="submitBtn" onclick="submitGuestWord()">🎁 Отправить на ёлку</button>
       <div class="mobile-message hidden" id="mobileMessage"></div>
     </div>
+
     <div class="mobile-rules">
       <h3>📋 Правила</h3>
       <ul>
@@ -285,19 +286,50 @@ function saveFirebaseConfig() {
   }
 }
 
+function saveMobileFirebaseConfig() {
+  const input = document.getElementById('mobileFirebaseConfigInput').value.trim();
+  if (!input) { alert('Вставьте конфиг Firebase!'); return; }
+  try {
+    firebaseConfig = JSON.parse(input);
+    localStorage.setItem('ny-firebase-config', input);
+    initFirebase();
+    document.getElementById('mobileFirebaseSetup').style.display = 'none';
+    document.getElementById('mobileForm').style.display = 'block';
+    alert('✅ Firebase подключён! Теперь можно отправлять слова.');
+  } catch(e) {
+    alert('❌ Ошибка в формате JSON');
+  }
+}
+
 function initFirebase() {
   if (!firebaseConfig) return;
   try {
-    firebase.initializeApp(firebaseConfig);
+    if (firebase.apps.length === 0) {
+      firebase.initializeApp(firebaseConfig);
+    }
     db = firebase.database();
     firebaseConnected = true;
-    document.getElementById('status').textContent = '✅ Firebase подключён';
-    document.getElementById('status').className = 'status connected';
-    document.getElementById('firebaseSetup').style.display = 'none';
+    
+    const statusEl = document.getElementById('status');
+    if (statusEl) {
+      statusEl.textContent = '✅ Firebase подключён';
+      statusEl.className = 'status connected';
+    }
+    
+    const setupEl = document.getElementById('firebaseSetup');
+    if (setupEl) setupEl.style.display = 'none';
+    
+    // На мобильной странице
+    const mobileSetup = document.getElementById('mobileFirebaseSetup');
+    const mobileForm = document.getElementById('mobileForm');
+    if (mobileSetup) mobileSetup.style.display = 'none';
+    if (mobileForm) mobileForm.style.display = 'block';
+    
     setupFirebaseListeners();
   } catch(e) {
     console.error('Firebase error:', e);
-    document.getElementById('status').textContent = '❌ Ошибка подключения Firebase';
+    const statusEl = document.getElementById('status');
+    if (statusEl) statusEl.textContent = '❌ Ошибка подключения Firebase';
   }
 }
 
@@ -305,7 +337,6 @@ function initFirebase() {
 let words = [];
 let pendingWords = [];
 let isStarted = false;
-let garlandOn = false;
 let autoModEnabled = false;
 let currentMode = 'operator';
 
@@ -321,24 +352,28 @@ const ballPositions = [
 ];
 const ballColors = [
   ['#ff1744','#b71c1c'],['#ffd700','#ff8f00'],['#00e5ff','#00838f'],['#e040fb','#7b1fa2'],
-  ['#69f0ae','#1b5e20'],['#ff4081','#c2185b'],['#448aff','#0d47a1'],['#ff6e40','#bf360c']
+  ['#69f0ae','#1b5e20'],['#ff4081','#c2185b'],['#448aff','#0d47a1'],['#ff6e40','#bf360c'],
+  ['#ea80fc','#6a1b9a'],['#b2ff59','#33691e'],['#ffab40','#e65100'],['#18ffff','#006064']
 ];
 
+// ===== СНЕЖИНКИ =====
 function createSnowflakes() {
-  const flakes = ['❄','❅','❆'];
-  for (let i = 0; i < 30; i++) {
+  const flakes = ['❄','❅','❆','✦','❋'];
+  for (let i = 0; i < 50; i++) {
     const sf = document.createElement('div');
     sf.className = 'snowflake';
     sf.textContent = flakes[Math.floor(Math.random() * flakes.length)];
     sf.style.left = Math.random() * 100 + '%';
-    sf.style.fontSize = (Math.random() * 1.2 + 0.5) + 'em';
+    sf.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
     sf.style.animationDuration = (Math.random() * 10 + 8) + 's';
     sf.style.animationDelay = Math.random() * 10 + 's';
+    sf.style.opacity = Math.random() * 0.6 + 0.3;
     document.body.appendChild(sf);
   }
 }
 createSnowflakes();
 
+// ===== ОПРЕДЕЛЕНИЕ РЕЖИМА =====
 const hash = window.location.hash;
 if (hash === '#guest') {
   currentMode = 'guest';
@@ -355,6 +390,7 @@ if (hash === '#guest') {
   initOperatorMode();
 }
 
+// ===== FIREBASE LISTENERS =====
 function setupFirebaseListeners() {
   if (!db) return;
   
@@ -381,7 +417,6 @@ function setupFirebaseListeners() {
   db.ref('commands').on('value', (snapshot) => {
     const data = snapshot.val() || {};
     if (currentMode === 'guest') {
-      if (data.garland !== undefined) setGarlandState(data.garland);
       if (data.start) {
         startAnimation(data.finalMessage || 'С Новым Годом!');
         db.ref('commands/start').set(false);
@@ -413,13 +448,21 @@ function initOperatorMode() {
 
 function initGuestMode() {
   generateQR();
-  createGarland();
 }
 
 function initMobileMode() {
   document.getElementById('guestWord').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') submitGuestWord();
   });
+  
+  // Проверяем Firebase
+  if (!firebaseConnected) {
+    document.getElementById('mobileFirebaseSetup').style.display = 'block';
+    document.getElementById('mobileForm').style.display = 'none';
+  } else {
+    document.getElementById('mobileFirebaseSetup').style.display = 'none';
+    document.getElementById('mobileForm').style.display = 'block';
+  }
 }
 
 function generateQR() {
@@ -434,6 +477,7 @@ function generateQR() {
   }
 }
 
+// ===== МОДЕРАЦИЯ =====
 function containsBadWord(text) {
   const lower = text.toLowerCase();
   return badWords.some(bad => lower.includes(bad));
@@ -449,7 +493,7 @@ function handleGuestWord(word, author) {
   };
   
   if (!db) {
-    showMobileMessage('❌ Firebase не подключён!', 'error');
+    showMobileMessage('❌ Firebase не подключён! Попросите оператора прислать конфиг.', 'error');
     return;
   }
   
@@ -521,10 +565,6 @@ function renderPendingList() {
       <button class="reject-btn">❌</button>
     `;
     
-    const key = Object.keys(db.ref('pending').push().key || {}).find(k => {
-      return pendingWords.find(p => p.timestamp === item.timestamp);
-    });
-    
     div.querySelector('.approve-btn').onclick = () => {
       db.ref('pending').once('value').then(snap => {
         const data = snap.val() || {};
@@ -555,6 +595,7 @@ function toggleAutoMod() {
   autoModEnabled = document.getElementById('autoModToggle').checked;
 }
 
+// ===== ОПЕРАТОР: ДОБАВЛЕНИЕ СЛОВ (сразу на ёлку) =====
 function addWord() {
   const input = document.getElementById('wordInput');
   const word = input.value.trim();
@@ -565,7 +606,7 @@ function addWord() {
   }
   
   if (!db) {
-    alert('Firebase не подключён!');
+    alert('Firebase не подключён! Настройте конфиг.');
     return;
   }
   
@@ -629,15 +670,15 @@ function resetAll() {
   if (db) {
     db.ref('words').remove();
     db.ref('pending').remove();
-    db.ref('commands').set({ garland: false, start: false, reset: true, finalMessage: '' });
+    db.ref('commands').set({ start: false, reset: true, finalMessage: '' });
   }
   words = [];
   pendingWords = [];
   document.getElementById('wordInput').value = '';
   document.getElementById('finalInput').value = '';
-  if (garlandOn) toggleGarland();
 }
 
+// ===== МОБИЛЬНАЯ СТРАНИЦА =====
 function submitGuestWord() {
   const wordInput = document.getElementById('guestWord');
   const nameInput = document.getElementById('guestName');
@@ -668,6 +709,7 @@ function showMobileMessage(text, type) {
   setTimeout(() => msg.classList.add('hidden'), 5000);
 }
 
+// ===== ЗАГРУЗКА ИЗОБРАЖЕНИЙ =====
 function handleBgUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -707,34 +749,6 @@ function openGuestScreen() {
   window.open(guestUrl, '_blank', 'width=1200,height=800');
 }
 
-function toggleGarland() {
-  garlandOn = !garlandOn;
-  const btn = document.getElementById('garlandBtn');
-  btn.textContent = garlandOn ? '💡 Выключить гирлянду' : '💡 Включить гирлянду';
-  if (garlandOn) btn.classList.add('active');
-  else btn.classList.remove('active');
-  if (db) db.ref('commands/garland').set(garlandOn);
-}
-
-function setGarlandState(on) {
-  garlandOn = on;
-  const btn = document.getElementById('garlandBtn');
-  if (btn) {
-    btn.textContent = on ? '💡 Выключить гирлянду' : '💡 Включить гирлянду';
-    if (on) btn.classList.add('active');
-    else btn.classList.remove('active');
-  }
-  const lights = document.querySelectorAll('.garland-light');
-  lights.forEach((light, i) => {
-    if (on) {
-      light.classList.add('on');
-      light.style.animationDelay = (i * 0.15) + 's';
-    } else {
-      light.classList.remove('on');
-    }
-  });
-}
-
 function startShow() {
   if (words.length === 0) return;
   const finalMessage = document.getElementById('finalInput').value.trim() || 'С Новым Годом!';
@@ -744,27 +758,6 @@ function startShow() {
   }
 }
 
-function createGarland() {
-  const container = document.getElementById('garlandContainer');
-  container.innerHTML = '';
-  const colors = ['#ff0000','#ffdd00','#00ff00','#00aaff','#ff00ff','#ff8800','#ff69b4','#00ffff'];
-  const points = [];
-  for (let i = 0; i < 10; i++) { const t = i/9; points.push({x:130+t*140, y:210-Math.abs(t-0.5)*20}); }
-  for (let i = 0; i < 12; i++) { const t = i/11; points.push({x:110+t*180, y:310-Math.abs(t-0.5)*20}); }
-  for (let i = 0; i < 14; i++) { const t = i/13; points.push({x:90+t*220, y:430-Math.abs(t-0.5)*20}); }
-  for (let i = 0; i < 16; i++) { const t = i/15; points.push({x:70+t*260, y:530-Math.abs(t-0.5)*20}); }
-  points.forEach((p, i) => {
-    const light = document.createElement('div');
-    light.className = 'garland-light';
-    const color = colors[i % colors.length];
-    light.style.background = color;
-    light.style.color = color;
-    light.style.left = (p.x/400*100) + '%';
-    light.style.top = (p.y/600*100) + '%';
-    container.appendChild(light);
-  });
-}
-
 function resetGuestScreen() {
   document.getElementById('ballsContainer').innerHTML = '';
   document.getElementById('waitingMsg').classList.remove('hidden');
@@ -772,7 +765,6 @@ function resetGuestScreen() {
   document.getElementById('treeWrapper').style.transform = '';
   document.getElementById('treeWrapper').style.opacity = '1';
   document.getElementById('explosionCanvas').classList.add('hidden');
-  setGarlandState(false);
 }
 
 function startAnimation(finalMessage) {
